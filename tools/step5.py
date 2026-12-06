@@ -46,6 +46,52 @@ rows=[("Ports and Strategic Infrastructure","The development, financing, ownersh
 ("Trade Routes and Connectivity","The Red Sea's role in international trade and the transport corridors linking its ports to inland markets in Africa and the Arabian Peninsula. The strategic significance of these networks, including efforts to develop alternative routes, expand access to regional markets and reduce dependence on established trade corridors."),
 ("Investment and Economic Statecraft","How governments and state-backed investors use finance, development assistance and commercial agreements to advance economic and political objectives. The strategic relationships and dependencies created by these arrangements, and how regional states negotiate competing investment interests to secure economic opportunities and advance national priorities."),
 ("Energy and Supply Chains","The movement of oil, gas and other strategic commodities through the Red Sea, alongside the infrastructure, trade networks and supply chains supporting these flows. The focus considers the region's role in global energy markets, the strategic importance of reliable access to these routes and the implications of disruptions for regional and international actors.")])
+PROG['climate-resilience']=dict(
+banner="The environmental pressures, resource challenges and political relationships shaping security, economic stability and resilience across the Red Sea region.",
+paras=["Climate change, resource pressures and environmental degradation have implications that extend beyond environmental policy. Across the Red Sea region, these pressures affect water and food security, coastal economies, critical infrastructure and the livelihoods of communities. They can compound existing political and economic vulnerabilities, affect relations between neighbouring states and create new demands for regional cooperation.",
+"RSI examines the political, economic and security implications of these challenges. Its work considers how environmental and resource pressures affect national priorities, regional relationships and the capacity of states and societies to manage long-term risks."],
+rows=[("Climate and Environmental Security","The political, economic and security implications of climate change and environmental stress across the Red Sea region. The effects on livelihoods, food security and economic activity, as well as the ways environmental pressures can intensify existing vulnerabilities and contribute to instability."),
+("Water Security","The politics of water scarcity and the management of shared water resources, including the Nile. The competing national interests surrounding transboundary water governance, the role of regional institutions and the prospects for negotiated agreements."),
+("Marine and Coastal Environments","The condition of the Red Sea's coral reefs, fisheries and coastlines, and the pressures arising from rising temperatures, pollution and other environmental threats. The changing state of these ecosystems and the pressures on the natural resources and coastal environments that sustain communities across the region."),
+("Resilience and Cross-Border Cooperation","Government policies and regional initiatives addressing environmental risks to ports, coastal cities and critical infrastructure. The prospects for coordinated responses to shared challenges, alongside the political and institutional obstacles to effective cooperation.")])
+
+CAPF="font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif"
+def lede_html(first,rest):
+    h='<p style="margin:0 0 %s;padding-left:28px;border-left:4px solid #D45A1F;%s;font-size:clamp(21px,2vw,27px);line-height:1.55;color:#0B2D4B">%s</p>'%('32px' if rest else '56px',CAPF,first)
+    if rest: h+='<p style="margin:0 0 56px;%s;font-size:19px;line-height:1.75;color:#2A3B4C">%s</p>'%(CAPF,rest)
+    return h
+def must(h,a,b):
+    assert a in h,a[:60]; return h.replace(a,b,1)
+def about_edit(h):
+    m=re.search(r'<p style="margin:0 0 56px;padding-left:28px;border-left:4px solid #D45A1F;[^>]*>The Red Sea is an increasingly.*?</p>',h,re.S)
+    h=h[:m.start()]+lede_html("The Red Sea has become an increasingly important arena of international politics, shaped by the interests and interactions of African and Middle Eastern states, regional powers and international actors.","Political and security relationships, economic interests and external partnerships are evolving across the region, with implications that extend beyond its immediate geography to wider regional and international affairs.")+h[m.end():]
+    h=must(h,'The Institute approaches the Red Sea as a connected strategic space, while recognising the distinct interests, priorities and agency of the states and societies that surround it.','The Institute recognises the Red Sea as a connected strategic space, shaped by the interests, priorities and decisions of the states and societies that surround it.')
+    h=must(h,'>What RSI examines</h2>','>What RSI Examines</h2>')
+    h=must(h,'>Regional dynamics</p>','>Regional Dynamics</p>')
+    h=must(h,'The regional dynamics shaping political and security relationships','Political, economic and security relationships among the states and societies of the region.')
+    h=must(h,'>International developments</p>','>International Developments</p>')
+    h=must(h,'The influence of wider international developments','The influence of wider geopolitical developments and international actors on the region.')
+    h=must(h,'Through rigorous analysis and engagement with policy debates, RSI aims to contribute an informed perspective on the forces shaping the Red Sea and its significance in international affairs.',"RSI seeks to advance understanding of the Red Sea's evolving political, strategic, security and economic environment through independent research, policy analysis and constructive engagement.")
+    return h
+def mission_edit(h):
+    h=must(h,'The Red Sea Institute (RSI) is an independent think tank examining the geopolitical, strategic, security and economic dynamics of the Red Sea and its wider regional and international environment.','Our purpose, priorities and long-term ambition for advancing understanding of the Red Sea and its place in international affairs.')
+    a=h.index('<div style="background:#0B2D4B;color:#fff;border:0;border-radius:5px')
+    h=h[:a]+lede_html("RSI seeks to advance understanding of the Red Sea's evolving political, strategic, security and economic environment through independent research, policy analysis and constructive engagement.","Its work aims to inform regional and international policy discussions and contribute to a deeper understanding of the forces shaping the region.")+h[a:]
+    h=must(h,'RSI seeks to examine the interests, relationships and developments shaping the region, bringing analytical depth','RSI examines the interests, relationships and developments shaping the region, bringing analytical depth')
+    return h
+CV=[("RSI is committed to independent analysis grounded in evidence and professional integrity. Its research is guided by the merits of the issues examined, rather than the interests or positions of particular governments, institutions or political actors. The Institute seeks to approach complex questions with intellectual honesty, transparency and impartiality."),
+("We believe that sound policy analysis requires depth, methodological care and critical examination. RSI seeks to move beyond descriptive accounts of events to examine the underlying interests, relationships and forces shaping the region. We value well-supported arguments, careful use of evidence and a willingness to question established assumptions."),
+("Understanding the Red Sea requires taking seriously the perspectives and agency of the states and societies that surround it. RSI seeks to examine regional developments from African and Middle Eastern perspectives, recognising the diversity of interests and priorities within the region. We also consider how these interact with the policies and strategic interests of external powers."),
+("Complex regional and international issues rarely have straightforward answers. RSI encourages critical inquiry, engagement with competing interpretations and constructive debate. We seek to create space for informed discussion in which arguments are assessed on the basis of evidence and reasoning."),
+("Research should contribute to a clearer understanding of the choices facing policymakers and other decision-makers. RSI seeks to connect rigorous analysis with the strategic and policy questions shaping the Red Sea, producing work that is accessible, relevant and useful to regional and international debates.")]
+def values_edit(h):
+    h=must(h,"The Red Sea Institute's work is guided by a commitment to independence, intellectual rigour and constructive engagement. These values shape how we approach research, assess evidence and contribute to policy debates.","The principles and standards that guide RSI's research, analysis and engagement with regional and international policy debates.")
+    ps=re.findall(r'<p style="flex:1 1 360px;margin:0;[^>]*>(.*?)</p>',h,re.S); assert len(ps)==5
+    for o,n in zip(ps,CV): h=h.replace('>'+o+'</p>','>'+n+'</p>',1)
+    a=h.index('<div style="border-bottom:1.25px solid #0B2D4B"><div style="display:flex;flex-wrap:wrap;gap:16px')
+    h=h[:a]+lede_html("RSI is committed to producing independent, rigorous and constructive analysis of the Red Sea region.","Its work is guided by a set of core values that shape how the Institute approaches research, evaluates evidence and engages with different perspectives.")+h[a:]
+    return h
+EDITS={'about':about_edit,'mission-vision':mission_edit,'core-values':values_edit}
 
 pages={}
 # ---- Contact
@@ -70,13 +116,10 @@ pages['register']=reg_t
 for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),('MaritimeSecurity','maritime-security'),('Geoeconomics','geoeconomics'),('Climate','climate-resilience'),('WhoWeAre','about'),('MissionVision','mission-vision'),('CoreValues','core-values')]:
     pages[k]=chrome(body(f))
     if k=='about':
-        o="The Institute approaches the Red Sea as a connected strategic space, while recognising the distinct interests, priorities and agency of the states and societies that surround it."
-        assert o in pages[k]
-        pages[k]=pages[k].replace(o,"The Institute recognises the Red Sea as a connected strategic space, shaped by the interests, priorities and decisions of the states and societies that surround it.")
-    if k=='about':
         a='<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px 0">'; b_='<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 0 40px 72px">'
         assert a in pages[k] and b_ in pages[k]
         pages[k]=pages[k].replace(a,'<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px;text-align:center">').replace(b_,'<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 40px 40px;text-align:center">')
+    if k in EDITS: pages[k]=EDITS[k](pages[k])
     if k in PROG: pages[k]=programme(pages[k],**PROG[k])
     if k=='research':
         h=pages[k]
