@@ -319,3 +319,6 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 
 .adm .checks label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
 .adm .checks label:has(input:checked) input{accent-color:#fff}
+.adm .panel h2{color:#2F6F8F}
+.adm .checks label:has(input:checked){background:#2F6F8F;border-color:#2F6F8F;color:#fff}
+.adm .checks label:hover{border-color:#2F6F8F}
