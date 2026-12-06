@@ -69,6 +69,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   const [active, setActive] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ id: string; html: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bubble, setBubble] = useState<{ top: number; left: number } | null>(null);
   const [msg, setMsg] = useState('');
   const modeRef = useRef<Mode>(mode); modeRef.current = mode;
   const sidRef = useRef({ id: '', at: 0 });
@@ -165,7 +166,24 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     onUpdate: () => { changed.current = true; },
   });
 
-  useEffect(() => { editor?.setEditable(!readOnly && mode !== 'view'); }, [editor, mode, readOnly]);
+  useEffect(() => { editor?.setEditable(!readOnly); }, [editor, readOnly]);
+
+  // a small Comment button follows the highlighted text
+  useEffect(() => {
+    if (!editor || readOnly) return;
+    const upd = () => {
+      const { from, to, empty } = editor.state.selection;
+      if (empty || !editor.isFocused) { setBubble(null); return; }
+      try {
+        const c = editor.view.coordsAtPos(to);
+        const left = Math.min(Math.max(c.left - 40, 12), window.innerWidth - 150);
+        setBubble({ top: Math.max(c.top - 46, 8), left });
+      } catch { setBubble(null); }
+    };
+    editor.on('selectionUpdate', upd); editor.on('blur', () => setTimeout(() => { if (!editor.isFocused) setBubble(null); }, 150)); editor.on('focus', upd);
+    window.addEventListener('scroll', upd, true); window.addEventListener('resize', upd);
+    return () => { editor.off('selectionUpdate', upd); editor.off('focus', upd); window.removeEventListener('scroll', upd, true); window.removeEventListener('resize', upd); };
+  }, [editor, readOnly]);
 
   // suggestions list follows the document
   useEffect(() => {
@@ -333,10 +351,10 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
           {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
           {!readOnly && (
-            <div className="dw-seg" role="group" aria-label="Mode">
-              {([['edit', 'Editing'], ['suggest', 'Suggesting'], ['view', 'Viewing']] as const).map(([k, l]) => (
-                <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>))}
-            </div>)}
+            <button type="button" className={`dw-switch${mode === 'suggest' ? ' on' : ''}`} role="switch" aria-checked={mode === 'suggest'} onClick={() => setMode(mode === 'suggest' ? 'edit' : 'suggest')}
+              title="When on, your changes are shown as suggestions that the owner can accept or reject, instead of changing the text directly.">
+              <span className="knob" /><span>Suggest Changes</span>
+            </button>)}
           {me.canMakeArticle && !readOnly && (
             <form action={documentToArticle} onSubmit={(e) => { (e.currentTarget.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
               <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
@@ -367,12 +385,15 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
           <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
         </div>
-        <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly}>＋ Add Comment</button>
+        <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly}>＋ Comment</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
       </div>
-      {mode === 'suggest' && <div className="dw-hint"><b>Suggesting.</b> Your typing is added as a suggestion and deletions are crossed out. The owner accepts or rejects them in the Suggestions tab. Enter and formatting are not tracked.</div>}
+      {mode === 'suggest' && <div className="dw-hint"><b>Suggest Changes is on.</b> What you type shows in green and what you delete shows crossed out in red, so nothing is changed until someone presses Accept in the Suggestions tab. Turn it off to edit normally.</div>}
       {msg && <div className="dw-hint err">{msg}</div>}
 
+      {bubble && !composer && (
+        <button type="button" className="dw-bubble" style={{ top: bubble.top, left: bubble.left }}
+          onMouseDown={(e) => e.preventDefault()} onClick={() => { startComment(); setBubble(null); }}>＋ Comment</button>)}
       <div className="dw-body">
         <main className="dw-canvas"><div className="dw-page"><EditorContent editor={editor} /></div></main>
 
