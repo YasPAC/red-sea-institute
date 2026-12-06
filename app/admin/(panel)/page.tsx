@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { getMe } from '@/lib/roles';
+import YearReview from '@/components/admin/YearReview';
 import ContributorDashboard from '@/components/admin/ContributorDashboard';
 
 export const metadata = { title: 'Dashboard' };
 
-export default async function Dashboard() {
-  const { sb, isEditor, name } = await getMe();
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
+  const sp = await searchParams;
+  const { sb, isEditor, name, role } = await getMe();
   if (!isEditor) return <ContributorDashboard sb={sb} name={name} />;
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, experts, events, vids, msgs, subs] = await Promise.all([
@@ -43,6 +45,7 @@ export default async function Dashboard() {
           {topRows.map((r: any) => (<tr key={r.id}><td><Link href={`/admin/articles/${r.id}/insights`}>{r.title}</Link></td><td>{Number(r.views_7d)}</td><td>{Number(r.views_30d)}</td><td>{Number(r.views)}</td><td>{Number(r.shares)}</td></tr>))}</tbody></table>)
           : <p className="muted">No reads yet. They appear here once visitors open your articles.</p>}
       </div>
+      {role === 'admin' && <YearReview sb={sb} year={Math.min(Math.max(Number(sp.year) || new Date().getFullYear(), 2000), new Date().getFullYear())} />}
     </>
   );
 }

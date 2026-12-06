@@ -511,3 +511,8 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .review-callout{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-left:6px solid #D45A1F;padding:16px 22px;margin:20px 0 0;color:var(--navy)}
 .review-callout b{font-size:32px;font-weight:500}.review-callout span{flex:1;font-size:16px}.review-callout em{font-style:normal;font-weight:600;color:#2F6F8F}
 .review-callout:hover{border-left-color:#2F6F8F;color:var(--navy)}
+.yr{margin-top:40px;padding-top:30px;border-top:3px solid var(--navy)}
+.yr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.yr-years{display:flex;gap:6px}.yr-years a{border:1px solid var(--line);padding:7px 14px;font-weight:600;font-size:14px;background:#fff}
+.yr-years a.on,.yr-years a:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.yr-key{display:inline-block;width:10px;height:10px;margin:0 4px 0 12px}

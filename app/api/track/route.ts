@@ -11,6 +11,11 @@ export async function POST(req: Request) {
     if (!hasSupabase() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return new NextResponse(null, { status: 204 });
     if (BOT.test(req.headers.get('user-agent') ?? '')) return new NextResponse(null, { status: 204 });
     const b = await req.json().catch(() => null);
+    if (b?.kind === 'visit') {
+      const c0 = (req.headers.get('x-vercel-ip-country') ?? '').toUpperCase();
+      await supabaseAdmin().rpc('bump_site_visit', { c: /^[A-Z]{2}$/.test(c0) ? c0 : '' });
+      return new NextResponse(null, { status: 204 });
+    }
     const slug = typeof b?.slug === 'string' ? b.slug.slice(0, 200) : '';
     const kind = b?.kind === 'share' ? 'share' : b?.kind === 'view' ? 'view' : '';
     if (!slug || !kind) return new NextResponse(null, { status: 400 });
