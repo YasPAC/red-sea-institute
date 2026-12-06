@@ -1,4 +1,6 @@
 'use client';
+import { applyBlock } from '@/lib/editorActions';
+import SelectionMenu from './SelectionMenu';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -89,9 +91,8 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
         </div>
       )}
       {!readOnly && <div className="toolbar" role="toolbar" aria-label="Formatting">
-        <B label="Paragraph: normal text" on={editor.isActive('paragraph')} run={() => editor.chain().focus().setParagraph().run()}>Paragraph</B>
-        <B label="Heading: highlight a line, then press this for a section title" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
-        <B label="Subheading: a smaller title under a Heading" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
+        <B label="Paragraph: normal text" on={editor.isActive('paragraph')} run={() => applyBlock(editor, 'p')}>Paragraph</B>
+        <B label="Heading: highlight words, then press this to turn them into a section title" on={editor.isActive('heading', { level: 2 })} run={() => applyBlock(editor, 2)}>Heading</B>
         <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
         <B label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i>I</i></B>
         <B label="Link" on={editor.isActive('link')} run={link}>Link</B>
@@ -104,6 +105,7 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
       </div>}
       <EditorContent editor={editor} />
+      {!readOnly && <SelectionMenu editor={editor} onLink={link} />}
       <input type="hidden" name={name} value={html} />
     </div>
   );

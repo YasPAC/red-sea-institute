@@ -11,6 +11,8 @@ import * as Y from 'yjs';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { SupabaseProvider, b64, unb64, type CollabStatus } from '@/lib/collab/provider';
 import { docExtensions } from '@/lib/docs/extensions';
+import { applyBlock } from '@/lib/editorActions';
+import SelectionMenu from '@/components/admin/SelectionMenu';
 import { documentToArticle } from '@/app/admin/doc-actions';
 
 type Person = { id: string; name: string; email: string };
@@ -373,9 +375,9 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
           <span className="sep" />
           <select className="dw-style" aria-label="Text style" disabled={readOnly}
-            value={editor.isActive('heading', { level: 1 }) ? '1' : editor.isActive('heading', { level: 2 }) ? '2' : editor.isActive('heading', { level: 3 }) ? '3' : 'p'}
-            onChange={(e) => { const v = e.target.value; const c = editor.chain().focus(); if (v === 'p') c.setParagraph().run(); else c.setHeading({ level: Number(v) as 1 | 2 | 3 }).run(); }}>
-            <option value="p">Paragraph</option><option value="1">Title</option><option value="2">Heading</option><option value="3">Subheading</option>
+            value={editor.isActive('heading', { level: 1 }) ? '1' : editor.isActive('heading', { level: 2 }) ? '2' : 'p'}
+            onChange={(e) => { const v = e.target.value; applyBlock(editor, v === 'p' ? 'p' : (Number(v) as 1 | 2)); }}>
+            <option value="p">Paragraph</option><option value="1">Title</option><option value="2">Heading</option>
           </select>
           <span className="sep" />
           <TB off={readOnly} label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></TB>
@@ -391,7 +393,8 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
         </div>
         {msg && <div className="dw-hint err">{msg}</div>}
-        <div className="dw-page"><EditorContent editor={editor} /></div></main>
+        <div className="dw-page"><EditorContent editor={editor} /></div>
+        {!readOnly && <SelectionMenu editor={editor} onLink={link} extra={[{ label: 'Comment', run: startComment }]} />}</main>
 
         <div className="dw-sidecol"><div className="dw-side">
           <div className="dw-tabs" role="tablist">
