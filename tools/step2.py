@@ -95,7 +95,8 @@ x=sub(x,r'<a class="calitem" href="https://calendar\.google\.com[^"]*"','<a clas
 x=sub(x,r'<a class="calitem" href="data:text/calendar[^"]*" download="[^"]*"','<a class="calitem" href="'+X('icsUri(e)')+'" download="red-sea-institute-event.ics"')
 event_t=X('e ? '+ts(x)+' : '+ts(o))
 
-out=h[:secs[0][0]]+hero_t+latest_t+take_t+event_t+about+h[secs[-1][1]:]
+g=lambda i:h[secs[i][1]:secs[i+1][0]]
+out=h[:secs[0][0]]+hero_t+g(0)+latest_t+g(1)+take_t+g(2)+event_t+g(3)+about+h[secs[-1][1]:]
 out=links(out)
 mod="""import { Header, Footer } from '../shared';
 import { AVATARS } from '../faces';
@@ -109,4 +110,5 @@ export function home(d: any): string {
 }
 """%(const_ts(),ts(out))
 open(OUT+'lib/design/pages/home.ts','w').write(mod)
+h_=open(OUT+'lib/design/pages/home.ts').read() if False else None
 print('home ok',len(mod))

@@ -43,6 +43,9 @@ print('faces',len(faces),'avatars',len(av))
 hd=body('Header'); hd=links(hd)
 for i,lab in enumerate(['About RSI','Research','Contact']):
     hd=hd.replace('{{l%d}}'%i, X("c('%s')"%lab))
+nav='<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px 32px;align-self:stretch;align-items:stretch">'
+assert nav in hd
+hd=hd.replace(nav,nav+'<a href="/" style="font-size:15px;font-weight:500;display:flex;align-items:center;border-bottom:3px solid '+X("c('Home')")+';color:#0B2D4B">Home</a>',1)
 ft=links(body('Footer'))
 ft=sub(ft,r'<form style="flex:1 1 420px;display:flex;flex-wrap:wrap;gap:10px">','<form data-rsi="subscribe" style="flex:1 1 420px;display:flex;flex-wrap:wrap;gap:10px">')
 ft=rep(ft,'<input id="fe" type="email"','<input id="fe" name="email" required type="email"')
