@@ -45,8 +45,6 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const Tile = ({ v, l, h, c, d }: { v: number; l: string; h?: string; c: string; d?: number | null }) => (
     <div className="cd-tile" style={{ borderTopColor: c }}><div className="cd-num">{fmt(v)}{d != null && <span className={`cd-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</span>}</div><div className="cd-label">{l}</div>{h && <div className="cd-hint">{h}</div>}</div>);
-  const Chip = ({ v, l, href, hot }: { v: number; l: string; href: string; hot?: boolean }) => (
-    <Link href={href} className={`cd-chip${hot && v > 0 ? ' hot' : ''}`}><b>{fmt(v)}</b><span>{l}</span></Link>);
 
   return (<div className="cd">
     <div className="cd-hero">
@@ -68,16 +66,6 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
       <Tile v={pub} l="Published Articles" c="#2A7A4B" />
     </div>
 
-    <div className="cd-chips">
-      <Chip v={review} l="Waiting for Approval" href="/admin/review" hot />
-      <Chip v={drafts} l="Drafts" href="/admin/articles" />
-      <Chip v={sched} l="Scheduled" href="/admin/articles" />
-      <Chip v={events} l="Events" href="/admin/events" />
-      <Chip v={vids} l="Videos" href="/admin/videos" />
-      <Chip v={experts} l="Experts and Staff" href="/admin/experts" />
-      <Chip v={subs} l="Subscribers" href="/admin/subscribers" />
-      <Chip v={msgs} l="Unhandled Messages" href="/admin/messages" hot />
-    </div>
 
     <div className="cd-grid cd-grid2">
       <div className="panel cd-chart">
