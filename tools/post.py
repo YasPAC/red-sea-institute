@@ -33,17 +33,19 @@ def titles(t):
     return t
 rw('publications.ts',titles); rw('experts.ts',titles)
 
-# extra topics and regions (added to the filters on Publications and Experts)
+# extra topics and regions: listed in the filters only once a published article / expert uses them
 def more_pubs(t):
-    if 'value="Sahel"' in t: return t
-    for name,last,new in (('region','Europe and Asia',['North Africa','West Africa','Sahel']),('topic','Migration and Humanitarian Response',['Global Order','Multilateralism','Global Security'])):
+    if 'd.extraTopics' in t: return t
+    for name,last,key in (('region','Europe and Asia','extraRegions'),('topic','Migration and Humanitarian Response','extraTopics')):
         m=re.search(r'<label[^>]*><input type="checkbox" name="%s" value="%s".*?</label>'%(name,last),t,re.S)
-        blk=m.group(0); t=t.replace(blk,blk+''.join(blk.replace(last,v) for v in new),1)
+        blk=m.group(0); tpl=blk.replace(last,'${esc(v)}').replace("includes('%s')"%last,'includes(v)')
+        t=t.replace(blk,blk+"${(d.%s || []).map((v: string) => `%s`).join('')}"%(key,tpl),1)
     return t
 def more_experts(t):
-    if '>Sahel</option>' in t: return t
-    def opt(k,v): return '<option value="%s"${d.f.%s === \'%s\' ? \' selected\' : \'\'}>%s</option>'%(v,k,v,v)
-    for k,last,new in (('region','Europe and Asia',['North Africa','West Africa','Sahel']),('topic','Migration and Humanitarian Response',['Global Order','Multilateralism','Global Security'])):
-        t=t.replace(opt(k,last),opt(k,last)+''.join(opt(k,v) for v in new),1)
+    if 'd.extraTopics' in t: return t
+    for k,last,key in (('region','Europe and Asia','extraRegions'),('topic','Migration and Humanitarian Response','extraTopics')):
+        o='<option value="%s"${d.f.%s === \'%s\' ? \' selected\' : \'\'}>%s</option>'%(last,k,last,last)
+        tpl='<option value="${esc(v)}"${d.f.%s === v ? \' selected\' : \'\'}>${esc(v)}</option>'%k
+        t=t.replace(o,o+"${(d.%s || []).map((v: string) => `%s`).join('')}"%(key,tpl),1)
     return t
 rw('publications.ts',more_pubs); rw('experts.ts',more_experts)

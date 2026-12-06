@@ -32,3 +32,7 @@ export const initials = (name: string) =>
   name.replace(/^(Dr|Prof)\.?\s+/i, '').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
 export const authorLine = (a?: { name: string }[]) => (a ?? []).map((x) => x.name).join(', ');
+
+/** Tags that always appear in the public filters. Other tags appear only once a published article (or expert) uses them. */
+export const CORE_TOPICS = ['Maritime Security','Trade and Shipping','Energy and Resources','Regional Politics','Climate and Environment','Migration and Humanitarian Response'];
+export const CORE_REGIONS = ['Horn of Africa','Arabian Peninsula','Egypt and the Levant','Gulf States','Europe and Asia'];

@@ -1,5 +1,6 @@
 import { hasSupabase, supabasePublic } from './supabase/server';
 import type { Article, EventRow, Expert, VideoRow } from './types';
+import { CORE_TOPICS, CORE_REGIONS } from './util';
 
 const nowIso = () => new Date().toISOString();
 
@@ -109,4 +110,18 @@ export const getVideos = (limit = 12, expertId?: string) =>
     const { data, error } = await q.order('published_at', { ascending: false }).limit(limit);
     if (error) throw error;
     return (data ?? []) as any;
+  });
+
+/** Topics and regions beyond the always-shown core set that are in use, so the public filters can list them. */
+export const getExtraTags = (kind: 'articles' | 'experts') =>
+  safe<{ topics: string[]; regions: string[] }>({ topics: [], regions: [] }, async () => {
+    const sb = supabasePublic();
+    const rows: any[] = kind === 'articles'
+      ? (await sb.from('articles').select('topics,regions').in('status', ['published', 'scheduled']).lte('published_at', nowIso())).data ?? []
+      : (await sb.from('experts').select('expertise,regions').eq('published', true)).data ?? [];
+    const uniq = (xs: string[], core: string[]) => [...new Set(xs)].filter((x) => x && !core.includes(x)).sort();
+    return {
+      topics: uniq(rows.flatMap((r) => (kind === 'articles' ? r.topics : r.expertise) ?? []), CORE_TOPICS),
+      regions: uniq(rows.flatMap((r) => r.regions ?? []), CORE_REGIONS),
+    };
   });
