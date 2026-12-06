@@ -107,7 +107,7 @@ export async function saveArticle(fd: FormData) {
   if (authors.length) await sb.from('article_authors').insert(authors.map((expert_id, position) => ({ article_id: articleId, expert_id, position })));
   refresh();
   const msg = status === 'published' ? 'Saved and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.'
-    : status === 'in_review' ? 'Submitted. The editor has been notified and will review it.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
+    : status === 'in_review' ? 'Submitted. Your editor will take it from here.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
   if (!isEditor && status === 'in_review') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
   if (intent === 'sendback') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
   back(`/admin/articles/${articleId}`, msg, 'saved');

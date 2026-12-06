@@ -13,7 +13,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
     {sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}
     <div className="panel form">
       <h2>Add a Person</h2>
-      <p className="muted" style={{ maxWidth: 720 }}>Create an account for someone who will write articles. They can start right away: write drafts, edit together with others, and submit for your review. They cannot publish anything.</p>
+      <p className="muted" style={{ maxWidth: 720 }}>Create an account for someone who will write articles. They can start right away: write drafts, edit together with others, and submit them to you. They cannot publish anything.</p>
       <form action={createAccount} className="form">
         <div className="two">
           <div><label htmlFor="full_name">Full Name</label><input id="full_name" name="full_name" className="field" required /></div>
@@ -23,7 +23,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
           <div><label htmlFor="password">Temporary Password (at least 10 characters)</label><input id="password" name="password" className="field" minLength={10} required autoComplete="off" /></div>
           <div><label htmlFor="role">Role</label>
             <select id="role" name="role" className="field" defaultValue="contributor" disabled={role !== 'admin'}>
-              <option value="contributor">Contributor (writes, submits for review)</option>
+              <option value="contributor">Contributor (writes and submits)</option>
               {role === 'admin' && <><option value="editor">Editor (reviews and publishes)</option><option value="admin">Admin (everything, including the team)</option></>}
             </select></div>
         </div>

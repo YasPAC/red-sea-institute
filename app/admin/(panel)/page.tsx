@@ -9,10 +9,10 @@ export default async function Dashboard() {
     const { data: mine } = await sb.from('articles').select('id,title,status,review_note').order('updated_at', { ascending: false });
     const back = (mine ?? []).filter((a) => a.status === 'changes_requested');
     return (<><h1>Welcome, {name}</h1>
-      <p className="muted" style={{ margin: '6px 0 22px' }}>Write your article, edit it together with others, and submit it for review. Your editor decides when it goes live.</p>
+      <p className="muted" style={{ margin: '6px 0 22px' }}>Write your article, edit it together with others, and submit it when it is ready. Your editor approves it before it goes live.</p>
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}><Link className="btn" href="/admin/articles/new">Write an Article</Link><Link className="btn ghost" href="/admin/articles">My Articles</Link></div>
       {back.length > 0 && <div className="panel"><h2>Changes Requested</h2>{back.map((a) => <p key={a.id} style={{ margin: '8px 0' }}><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link><br /><span className="muted">{a.review_note}</span></p>)}</div>}
-      <div className="panel"><h2>Your Articles</h2><p className="muted">{(mine ?? []).filter((a) => a.status === 'draft').length} drafts · {(mine ?? []).filter((a) => a.status === 'in_review').length} in review · {(mine ?? []).filter((a) => a.status === 'published').length} published</p></div></>);
+      <div className="panel"><h2>Your Articles</h2><p className="muted">{(mine ?? []).filter((a) => a.status === 'draft').length} drafts · {(mine ?? []).filter((a) => a.status === 'in_review').length} submitted · {(mine ?? []).filter((a) => a.status === 'published').length} published</p></div></>);
   }
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, experts, events, vids, msgs, subs] = await Promise.all([
@@ -38,7 +38,7 @@ export default async function Dashboard() {
         <Link className="btn ghost" href="/admin/experts/new">Add an Expert</Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 16 }}>
-        <Tile n={pub} l="Published Articles" h="/admin/articles" />{review > 0 && <Tile n={review} l="Waiting for Review" h="/admin/articles" />}<Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
+        <Tile n={pub} l="Published Articles" h="/admin/articles" />{review > 0 && <Tile n={review} l="Waiting for Approval" h="/admin/articles" />}<Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
         <Tile n={experts} l="Experts and Staff" h="/admin/experts" /><Tile n={events} l="Events" h="/admin/events" /><Tile n={vids} l="Videos" h="/admin/videos" />
         <Tile n={msgs} l="Unhandled Messages" h="/admin/messages" /><Tile n={subs} l="Subscribers" h="/admin/subscribers" />
       </div>

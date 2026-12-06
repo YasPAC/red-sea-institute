@@ -15,7 +15,7 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
     {a?.status === 'changes_requested' && a.review_note && (
       <div className="review-banner warn"><h3>Changes Requested</h3><p style={{ whiteSpace: 'pre-wrap' }}>{a.review_note}</p></div>)}
     {a?.status === 'in_review' && (
-      <div className="review-banner"><h3>In Review</h3><p>{isEditor ? 'This article is waiting for your decision. Use Approve and Publish or Send Back at the bottom.' : 'Your editor is reviewing this article. You will see their decision here.'}</p></div>)}
+      <div className="review-banner"><h3>Submitted</h3><p>{isEditor ? 'This article is waiting for your decision. Use Approve and Publish or Send Back at the bottom.' : 'Your editor has this article. You will see their decision here.'}</p></div>)}
     <form action={saveArticle} className="form">
       {a?.id && <input type="hidden" name="id" value={a.id} />}
       <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 18 }}>
@@ -59,7 +59,7 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
           <div><label htmlFor="status">Status</label>
             <select id="status" name="status" className="field" defaultValue={a?.status ?? 'draft'}>
               <option value="draft">Draft (not on the website)</option><option value="published">Published (live now)</option><option value="scheduled">Scheduled (goes live at the date below)</option>
-              {a?.status === 'in_review' && <option value="in_review">In Review (waiting for approval)</option>}
+              {a?.status === 'in_review' && <option value="in_review">Submitted (waiting for approval)</option>}
               {a?.status === 'changes_requested' && <option value="changes_requested">Changes Requested (with the author)</option>}</select></div>
           <DateTimeField name="published_at" label="Publication date and time (your local time)" initial={a?.published_at} />
         </div>
@@ -70,7 +70,7 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
       ) : (
       <div className="panel form">
         <h2 style={{ fontSize: 20 }}>Publishing</h2>
-        <p className="muted">Your editor reviews every article before it goes on the website. Save a draft as often as you like, and press Submit for Review when it is ready.</p>
+        <p className="muted">Save a draft as often as you like and press Submit when it is ready. Your editor approves it before it goes on the website.</p>
       </div>
       )}
       </fieldset>
@@ -83,10 +83,10 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
         </>) : isEditor ? (
           <button className="btn" name="intent" value="save">Save</button>
         ) : readOnly ? (
-          <span className="muted">This article is with your editor for review.</span>
+          <span className="muted">Submitted. It is with your editor.</span>
         ) : (<>
           <button className="btn ghost" name="intent" value="save">Save Draft</button>
-          <button className="btn orange" name="intent" value="submit">Submit for Review</button>
+          <button className="btn orange" name="intent" value="submit">Submit</button>
         </>)}
         {a?.id && a.status === 'published' && <a className="btn ghost" href={`/publications/${a.slug}`} target="_blank">View on website ↗</a>}
       </div>

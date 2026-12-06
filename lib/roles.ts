@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 export type Role = 'admin' | 'editor' | 'contributor';
 export const ROLE_LABEL: Record<string, string> = { admin: 'Admin', editor: 'Editor', contributor: 'Contributor' };
 export const STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft', in_review: 'In Review', changes_requested: 'Changes Requested', scheduled: 'Scheduled', published: 'Published',
+  draft: 'Draft', in_review: 'Submitted', changes_requested: 'Changes Requested', scheduled: 'Scheduled', published: 'Published',
 };
 
 /** The logged-in staff member and their role. Redirects to the login page when nobody is signed in. */

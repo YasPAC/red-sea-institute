@@ -19,7 +19,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       {sp.saved && <div className="note ok">{sp.saved}</div>}
       {isEditor && review.length > 0 && (
         <div className="panel" style={{ borderTopColor: '#2F6F8F' }}>
-          <h2>Needs Your Review ({review.length})</h2>
+          <h2>Waiting for Your Approval ({review.length})</h2>
           <table className="tbl"><tbody>
             {review.map((a) => (<tr key={a.id}>
               <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link><div className="muted" style={{ fontSize: 13 }}>By {who(a.created_by) || 'Unknown'}{a.submitted_at ? ` · submitted ${fmtDate(a.submitted_at)}` : ''}</div></td>
