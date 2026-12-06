@@ -25,7 +25,9 @@ export const cleanHtml = (html: string) =>
     allowedTags: ['h2','h3','h4','p','br','strong','em','u','s','a','ul','ol','li','blockquote','hr','img','figure','figcaption','code','pre'],
     allowedAttributes: { a: ['href','target','rel'], img: ['src','alt','width','height'] },
     allowedSchemes: ['http','https','mailto'],
-    transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }) },
+    transformTags: { a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }), h1: 'h2' },
+    // blank paragraphs (a stray Enter) would otherwise show as extra gaps
+    exclusiveFilter: (f) => f.tag === 'p' && !f.text.trim() && !f.mediaChildren.length,
   });
 
 export const initials = (name: string) =>

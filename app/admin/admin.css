@@ -516,3 +516,14 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .yr-years{display:flex;gap:6px}.yr-years a{border:1px solid var(--line);padding:7px 14px;font-weight:600;font-size:14px;background:#fff}
 .yr-years a.on,.yr-years a:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
 .yr-key{display:inline-block;width:10px;height:10px;margin:0 4px 0 12px}
+
+/* the writing areas look exactly like the published article */
+.adm .tiptap p,.dw-page .tiptap p{font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif;font-size:18px;line-height:1.65;margin:0 0 18px;color:#1B2B3A}
+.adm .tiptap h2,.dw-page .tiptap h2{font-family:var(--sans);margin:34px 0 14px;font-size:clamp(23px,2vw,28px);line-height:1.2;font-weight:600;color:#0B2D4B}
+.adm .tiptap h3,.dw-page .tiptap h3{font-family:var(--sans);margin:28px 0 12px;font-size:20px;line-height:1.25;font-weight:600;color:#0B2D4B}
+.dw-page .tiptap h1{font-family:var(--sans);font-size:36px;line-height:1.15;font-weight:600;color:#0B2D4B;margin:0 0 18px}
+.adm .tiptap ul,.adm .tiptap ol,.dw-page .tiptap ul,.dw-page .tiptap ol{font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif;font-size:18px;line-height:1.65;margin:0 0 18px;padding-left:24px;color:#1B2B3A}
+.adm .tiptap li p,.dw-page .tiptap li p{margin:0 0 6px}
+.adm .tiptap a,.dw-page .tiptap a{color:#2F6F8F;text-decoration:underline}
+.adm .tiptap blockquote,.dw-page .tiptap blockquote{margin:24px 0;padding-left:22px;border-left:4px solid #D45A1F;font-style:italic;color:#1B2B3A}
+.adm .tiptap img,.dw-page .tiptap img{max-width:100%;height:auto;margin:20px 0}
