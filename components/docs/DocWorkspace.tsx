@@ -390,7 +390,6 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly} title="Select some text first, then press this">＋ Comment</button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
         </div>
-        {mode === 'suggest' && <div className="dw-hint"><b>Track Changes is on.</b> Edited or deleted text stays visible: the original is crossed out and the new text is green. Open the <b>Changes</b> tab to accept (keep the new text) or reject (go back to the original). Turn it off to write freely.</div>}
         {msg && <div className="dw-hint err">{msg}</div>}
         <div className="dw-page"><EditorContent editor={editor} /></div></main>
 

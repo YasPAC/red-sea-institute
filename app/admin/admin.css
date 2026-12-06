@@ -502,3 +502,7 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .dw-version{background:#fff;border-color:#d3dbe8}
 .dw-empty{color:#44546a}
 .dw-hint{font-size:13px;padding:8px 12px}
+.dw-tabs{height:42px;padding:0 8px;box-sizing:border-box;align-items:stretch;border-bottom:0}
+.dw-tabs button{height:100%;padding:0 6px;border-radius:999px 999px 0 0}
+.dw-tabs button.on{background:transparent}
+.dw-side .dw-panel{border-top:1px solid #d3dbe8}
