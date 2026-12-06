@@ -246,9 +246,9 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
 
       <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
         <div className="g">
-          <B label="Heading 1" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>H1</B>
-          <B label="Heading 2" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</B>
-          <B label="Heading 3" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</B>
+          <B label="Title: the biggest heading, for the top of the document" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>Title</B>
+          <B label="Heading: a section heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
+          <B label="Subheading: a smaller heading under a section" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
         </div><span className="sep" />
         <div className="g">
           <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
@@ -276,7 +276,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
       <div className="dw-body">
         <main className="dw-canvas"><div className="dw-page"><EditorContent editor={editor} /></div></main>
 
-        <aside className="dw-side">
+        <div className="dw-side">
           <div className="dw-tabs" role="tablist">
             {([['comments', 'Comments', open_.length], ['history', 'History', 0]] as const).map(([k, l, c]) => (
               <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{c > 0 && <em>{c}</em>}</button>))}
@@ -302,7 +302,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
               <b>{v.label ?? 'Auto-saved'}</b><span>{nameOf(v.created_by)} · {ago(v.created_at)}</span></button>))}
             {!versions.length && <div className="dw-empty"><b>No versions yet</b></div>}
           </div>)}
-        </aside>
+        </div>
       </div>
 
       {shareOpen && (
