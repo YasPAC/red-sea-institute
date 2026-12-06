@@ -532,3 +532,10 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .ctx-menu button:hover{background:#2F6F8F;color:#fff}.ctx-menu button.on{font-weight:700;background:#EDF2FA}.ctx-menu button.on:hover{background:#2F6F8F}
 .ctx-menu hr{border:0;border-top:1px solid #e6e6e0;margin:5px 0}
 .req{color:#D45A1F;font-weight:700}
+
+/* the same space around every heading: 34px above, 14px below, none at the very top or bottom */
+.adm .tiptap h2,.dw-page .tiptap h2,.adm .tiptap h3,.dw-page .tiptap h3{margin-top:34px;margin-bottom:14px}
+.adm .tiptap h2+h2,.adm .tiptap h2+h3,.adm .tiptap h3+h2{margin-top:14px}
+.adm .tiptap>:first-child,.dw-page .tiptap>:first-child{margin-top:0}
+.adm .tiptap>:last-child{margin-bottom:0}
+.adm .tiptap p:empty,.adm .tiptap p:has(>br:only-child){margin-bottom:0}

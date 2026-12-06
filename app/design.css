@@ -59,3 +59,5 @@ footer a:hover{color:#fff}
 .artbody img{max-width:100%;height:auto;margin:20px 0}
 .biobody p{margin:0;font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif;font-size:17px;line-height:1.75;color:#2A3B4C}
 .biobody a{color:#2F6F8F;text-decoration:underline}
+.artbody>:first-child{margin-top:0}
+.artbody h2+h2,.artbody h2+h3,.artbody h3+h2{margin-top:14px}

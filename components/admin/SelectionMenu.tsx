@@ -27,15 +27,16 @@ export default function SelectionMenu({ editor, extra = [], onLink }: { editor: 
     <button key={label} type="button" className={on ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }} onClick={() => { run(); setPos(null); }}>{label}</button>);
   return (
     <div className="ctx-menu" style={{ left: pos.x, top: pos.y }} role="menu" onMouseDown={(e) => e.stopPropagation()}>
-      {extra.map((x) => item(x.label, x.run))}
-      {extra.length > 0 && <hr />}
+      {item('Heading', () => applyBlock(editor, 2), editor.isActive('heading', { level: 2 }))}
+      {item('Paragraph Text', () => applyBlock(editor, 'p'), editor.isActive('paragraph'))}
+      <hr />
       {item('Bold', () => editor.chain().focus().toggleBold().run(), editor.isActive('bold'))}
       {item('Italic', () => editor.chain().focus().toggleItalic().run(), editor.isActive('italic'))}
-      {item('Heading', () => applyBlock(editor, 2), editor.isActive('heading', { level: 2 }))}
-      {item('Normal Text', () => applyBlock(editor, 'p'))}
       <hr />
       {item('Link…', onLink, editor.isActive('link'))}
       {item('Quote', () => editor.chain().focus().toggleBlockquote().run(), editor.isActive('blockquote'))}
       {item('Bulleted List', () => editor.chain().focus().toggleBulletList().run(), editor.isActive('bulletList'))}
+      {extra.length > 0 && <hr />}
+      {extra.map((x) => item(x.label, x.run))}
     </div>);
 }
