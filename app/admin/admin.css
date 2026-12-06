@@ -629,3 +629,9 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .cd-strip-main{display:block;font-size:16px;color:var(--navy);font-weight:500}.cd-strip-main b{font-size:20px;color:#D45A1F;margin-right:4px}
 .cd-strip-sub{display:block;font-size:14px;color:var(--navy);margin-top:6px;padding-left:2px}.cd-strip-sub span{color:var(--muted)}
 .cd-strip-sub:hover,.cd-strip-main:hover{color:#2F6F8F}
+
+.cd-strip-sub{margin-top:0!important;padding:12px 0 0!important;border-top:1px solid #f0c9b3;margin-top:12px!important}
+.cd-strip-main+.cd-strip-sub{margin-top:14px!important}
+.cd-strip-sub b{display:block;font-weight:600;font-size:15px;line-height:1.4}
+.cd-strip-sub span{display:block;font-size:13px;margin-top:3px}
+.cd-strip-sub+.cd-strip-sub{margin-top:12px!important}

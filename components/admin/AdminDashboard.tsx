@@ -70,7 +70,7 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     {(review > 0 || msgs > 0) && (<div className="cd-strip">
       {review > 0 && (<div className="cd-strip-row">
         <div><Link href="/admin/review" className="cd-strip-main"><b>{review}</b> {review === 1 ? 'article is' : 'articles are'} waiting for your review</Link>
-          {(waiting ?? []).slice(0, 3).map((a: any) => (<Link key={a.id} href={`/admin/articles/${a.id}`} className="cd-strip-sub">{a.title || 'Untitled'} <span>by {who(a.created_by)}{a.submitted_at ? ` · submitted ${fmtDate(a.submitted_at)}` : ''}</span></Link>))}</div>
+          {(waiting ?? []).slice(0, 3).map((a: any) => (<Link key={a.id} href={`/admin/articles/${a.id}`} className="cd-strip-sub"><b>{a.title || 'Untitled'}</b><span>By {who(a.created_by)}{a.submitted_at ? ` · Submitted ${fmtDate(a.submitted_at)}` : ''}</span></Link>))}</div>
         <Link href="/admin/review" className="btn sm orange">Review</Link></div>)}
       {msgs > 0 && (<div className="cd-strip-row"><Link href="/admin/messages" className="cd-strip-main"><b>{msgs}</b> unhandled {msgs === 1 ? 'message' : 'messages'} from the contact form</Link><Link href="/admin/messages" className="btn sm ghost">Open</Link></div>)}
     </div>)}
