@@ -12,6 +12,11 @@ import { SupabaseProvider, unb64, type CollabStatus } from '@/lib/collab/provide
 
 export type CollabConfig = { articleId: string; state: string; user: { name: string; color: string } };
 
+function B({ on, run, children, label }: { on?: boolean; run: () => void; children: React.ReactNode; label: string }) {
+  // mousedown is cancelled so pressing a button never takes the highlight out of the text
+  return <button type="button" className={on ? 'on' : ''} onMouseDown={(e) => e.preventDefault()} onClick={run} title={label} aria-label={label}>{children}</button>;
+}
+
 export default function RichEditor({ name, initial = '', readOnly = false, collab }: { name: string; initial?: string; readOnly?: boolean; collab?: CollabConfig }) {
   const [html, setHtml] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -55,9 +60,6 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
   });
   if (!editor) return <div className="tiptap" />;
 
-  const B = ({ on, run, children, label }: { on?: boolean; run: () => void; children: React.ReactNode; label: string }) => (
-    <button type="button" className={on ? 'on' : ''} onClick={run} title={label} aria-label={label}>{children}</button>);
-
   const link = () => {
     const prev = editor.getAttributes('link').href as string | undefined;
     const url = window.prompt('Link address (leave empty to remove)', prev ?? 'https://');
@@ -87,8 +89,9 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
         </div>
       )}
       {!readOnly && <div className="toolbar" role="toolbar" aria-label="Formatting">
-        <B label="Heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
-        <B label="Subheading" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
+        <B label="Paragraph: normal text" on={editor.isActive('paragraph')} run={() => editor.chain().focus().setParagraph().run()}>Paragraph</B>
+        <B label="Heading: highlight a line, then press this for a section title" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
+        <B label="Subheading: a smaller title under a Heading" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
         <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
         <B label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i>I</i></B>
         <B label="Link" on={editor.isActive('link')} run={link}>Link</B>
