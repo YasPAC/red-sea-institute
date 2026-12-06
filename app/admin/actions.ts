@@ -49,6 +49,15 @@ export async function changePassword(fd: FormData) {
 }
 
 // ───────── articles ─────────
+/** The short text shown in lists and on the home page: the opening of the article, cut at a sentence or word. */
+const autoSummary = (html: string) => {
+  const t = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (t.length <= 220) return t;
+  const cut = t.slice(0, 220); const dot = cut.lastIndexOf('. ');
+  return dot > 110 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
+};
+
 export async function saveArticle(fd: FormData) {
   const { sb, user, isEditor } = await getMe();
   const id = s(fd, 'id');
@@ -57,8 +66,8 @@ export async function saveArticle(fd: FormData) {
   if (!title) back(base, 'Please add a title.');
   const intent = s(fd, 'intent') || 'save';
 
-  let current: { status: string; created_by: string | null } | null = null;
-  if (id) { const { data } = await sb.from('articles').select('status,created_by').eq('id', id).maybeSingle(); current = data; }
+  let current: { status: string; created_by: string | null; summary: string | null } | null = null;
+  if (id) { const { data } = await sb.from('articles').select('status,created_by,summary').eq('id', id).maybeSingle(); current = data; }
 
   let status: string; let published_at: string | null = s(fd, 'published_at') || null; let featured = fd.get('featured') === 'on';
   let review_note: string | null | undefined; let submitted_at: string | null | undefined;
@@ -88,7 +97,6 @@ export async function saveArticle(fd: FormData) {
   if (intent === 'submit' || intent === 'approve' || (intent === 'save' && ['scheduled', 'published'].includes(status))) {
     const need: string[] = [];
     if (isEditor && !s(fd, 'published_at')) need.push('Publication date and time');
-    if (!s(fd, 'summary')) need.push('Short Summary');
     if (!s(fd, 'type')) need.push('Type');
     if (!s(fd, 'programme')) need.push('Research Programme');
     if (!list(fd, 'authors').length) need.push('an Author');
@@ -101,7 +109,7 @@ export async function saveArticle(fd: FormData) {
   }
 
   const row: Record<string, unknown> = {
-    title, slug: slugify(s(fd, 'slug') || title), summary: s(fd, 'summary') || null, type: s(fd, 'type') || 'Commentary',
+    title, slug: slugify(s(fd, 'slug') || title), summary: fd.has('summary') ? s(fd, 'summary') || null : current?.summary || autoSummary(s(fd, 'body_html')), type: s(fd, 'type') || 'Commentary',
     section: s(fd, 'section') || null, programme: s(fd, 'programme') || null, topics: tags(fd, 'topics'), regions: tags(fd, 'regions'),
     body_html: cleanHtml(s(fd, 'body_html')), key_takeaways: lines(fd, 'key_takeaways'),
     hero_image_url: s(fd, 'hero_image_url') || null, hero_caption: s(fd, 'hero_caption') || null, pdf_url: s(fd, 'pdf_url') || null,

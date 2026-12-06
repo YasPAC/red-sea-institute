@@ -25,7 +25,6 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
       <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 18 }}>
       <div className="panel form">
         <div><label htmlFor="title">Title<R /></label><input id="title" name="title" className="field" defaultValue={a?.title} required style={{ fontSize: 22 }} /></div>
-        <div><label htmlFor="summary">Short Summary (shown in lists and on the home page)<R /></label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
         <div className="two">
           <div><label htmlFor="type">Type<R /></label><select id="type" name="type" className="field" defaultValue={a?.type ?? 'Commentary'}>{ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t.toUpperCase()}</option>)}</select></div>
           <div><label htmlFor="programme">Research Programme<R /></label><select id="programme" name="programme" className="field" defaultValue={a?.programme ?? ''}><option value="">Choose a programme…</option>{PROGRAMMES.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></div>

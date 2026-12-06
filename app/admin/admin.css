@@ -561,3 +561,30 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .adm .tiptap>:has(+ h2),.adm .tiptap>:has(+ h3),.dw-page .tiptap>:has(+ h2),.dw-page .tiptap>:has(+ h3){margin-bottom:0}
 .adm .tiptap>:first-child,.dw-page .tiptap>:first-child{margin-top:0}
 .adm .tiptap p:has(>br.ProseMirror-trailingBreak:only-child){margin-top:0;margin-bottom:0}
+
+/* softer, rounder dashboards */
+.cd-hero{border-radius:18px;border-bottom:0;background:linear-gradient(135deg,#0B2D4B 0%,#143c5f 100%);box-shadow:0 18px 40px -26px rgba(11,45,75,.6)}
+.cd-hero p{margin-top:6px}
+.cd-actions{flex-wrap:wrap}.cd-actions .btn{border-radius:999px;padding:11px 20px;font-size:14px}
+.cd-tile{border-radius:16px;border:1px solid var(--line);border-top:4px solid var(--navy);box-shadow:0 10px 26px -22px rgba(11,45,75,.5)}
+.cd .panel,.yr .panel{border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 26px -22px rgba(11,45,75,.5)}
+.cd-back,.review-callout{border-radius:14px}
+.cd-track,.cd-track div{border-radius:99px}
+.cd-steps div{border-radius:12px}
+.cd-chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.cd-chip{display:flex;align-items:baseline;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--navy);transition:border-color .15s,background .15s}
+.cd-chip b{font-size:18px;font-weight:600}.cd-chip span{font-size:13px;color:var(--muted)}
+.cd-chip:hover{border-color:var(--orange);color:var(--navy)}.cd-chip.hot{background:#fdf1ea;border-color:#f0c9b3}.cd-chip.hot b{color:var(--orange)}
+.yr-years a{border-radius:999px}
+
+/* grammar: a fine, small wave and a light pop-up */
+.gram{text-decoration:none;background-repeat:repeat-x;background-position:0 100%;background-size:5px 3px;padding-bottom:1px;cursor:pointer}
+.gram-spell{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3'%3E%3Cpath d='M0 2.6 L1.25 .6 L3.75 2.6 L5 .6' fill='none' stroke='%23d9534f' stroke-width='.8'/%3E%3C/svg%3E")}
+.gram-grammar{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3'%3E%3Cpath d='M0 2.6 L1.25 .6 L3.75 2.6 L5 .6' fill='none' stroke='%232F6F8F' stroke-width='.8'/%3E%3C/svg%3E")}
+.gram-menu{width:228px;padding:10px 12px;border:0;border-radius:12px;box-shadow:0 10px 30px -10px rgba(11,45,75,.35),0 0 0 1px rgba(11,45,75,.06)}
+.gram-kind{font-size:10px;margin-bottom:3px}
+.gram-menu p{font-size:13px;line-height:1.4;margin:0 0 8px;color:#333}
+.gram-fixes{gap:5px;margin-bottom:8px}
+.gram-fixes button{border:0;background:#EDF2FA;color:#0B2D4B;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.gram-fixes button:hover{background:var(--orange);color:#fff}
+.gram-foot button{font-size:12px;color:#777}

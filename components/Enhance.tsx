@@ -80,10 +80,10 @@ export default function Enhance() {
         const r = share.getBoundingClientRect();
         const menu = document.createElement('div');
         menu.id = 'rsi-share-menu';
-        menu.style.cssText = `position:absolute;z-index:80;top:${window.scrollY + r.bottom + 6}px;left:${Math.max(12, Math.min(window.scrollX + r.left, window.innerWidth - 220))}px;width:200px;background:#fff;border:1px solid #D9D9D2;border-top:3px solid #D45A1F;box-shadow:0 18px 30px -16px rgba(11,45,75,.4);font-family:'DM Sans',Helvetica,Arial,sans-serif`;
+        menu.style.cssText = `position:absolute;z-index:80;top:${window.scrollY + r.bottom + 6}px;left:${Math.max(12, Math.min(window.scrollX + r.left, window.innerWidth - 190))}px;width:168px;padding:6px;background:#fff;border:1px solid #ECECE6;border-radius:14px;box-shadow:0 14px 34px -12px rgba(11,45,75,.32);font-family:'DM Sans',Helvetica,Arial,sans-serif`;
         const items: [string, string][] = [['linkedin', 'LinkedIn'], ['x', 'X'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['email', 'Email'], ['copy', 'Copy Link']];
-        menu.innerHTML = items.map(([k, l]) => `<a href="#" data-share-opt="${k}" style="display:block;padding:12px 16px;color:#0B2D4B;font-size:15px;font-weight:500;border-bottom:1px solid #eee">${l}</a>`).join('');
-        menu.addEventListener('mouseover', (e) => { const a = (e.target as HTMLElement).closest('a') as HTMLElement | null; menu.querySelectorAll('a').forEach((x) => ((x as HTMLElement).style.color = x === a ? '#D45A1F' : '#0B2D4B')); });
+        menu.innerHTML = items.map(([k, l]) => `<a href="#" data-share-opt="${k}" style="display:block;padding:8px 12px;color:#0B2D4B;font-size:14px;font-weight:500;border-radius:9px;transition:background .15s">${l}</a>`).join('');
+        menu.addEventListener('mouseover', (e) => { const a = (e.target as HTMLElement).closest('a') as HTMLElement | null; menu.querySelectorAll('a').forEach((x) => { const h = x === a; (x as HTMLElement).style.color = h ? '#D45A1F' : '#0B2D4B'; (x as HTMLElement).style.background = h ? '#F4F4F0' : 'transparent'; }); });
         document.body.appendChild(menu);
         return;
       }
