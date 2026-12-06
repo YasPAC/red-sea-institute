@@ -71,7 +71,12 @@ def about_edit(h):
     h=must(h,'The regional dynamics shaping political and security relationships','Political, economic and security relationships among the states and societies of the region.')
     h=must(h,'>International developments</p>','>International Developments</p>')
     h=must(h,'The influence of wider international developments','The influence of wider geopolitical developments and international actors on the region.')
-    h=must(h,'Through rigorous analysis and engagement with policy debates, RSI aims to contribute an informed perspective on the forces shaping the Red Sea and its significance in international affairs.',"RSI seeks to advance understanding of the Red Sea's evolving political, strategic, security and economic environment through independent research, policy analysis and constructive engagement.")
+    m=re.search(r'<section style="background:#0B2D4B;color:#fff;position:relative;overflow:hidden">.*?Through rigorous analysis.*?</section>',h,re.S)
+    assert m
+    h=h[:m.start()]+h[m.end():]
+    card='<div style="background:#0B2D4B;color:#fff;border:0;border-radius:5px;padding:clamp(32px,4vw,56px);margin:0 0 56px"><p style="margin:0;font-size:clamp(24px,2.5vw,34px);line-height:1.25;font-weight:600;letter-spacing:-.01em">RSI seeks to advance understanding of the Red Sea\'s evolving political, strategic, security and economic environment through independent research, policy analysis and constructive engagement.</p></div>'
+    k=h.index('<p style="margin:0 0 28px;font-family:\'Libre Caslon Text\'')
+    h=h[:k]+card+h[k:]
     return h
 def mission_edit(h):
     h=must(h,'The Red Sea Institute (RSI) is an independent think tank examining the geopolitical, strategic, security and economic dynamics of the Red Sea and its wider regional and international environment.','Our purpose, priorities and long-term ambition for advancing understanding of the Red Sea and its place in international affairs.')
