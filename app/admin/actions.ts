@@ -13,6 +13,8 @@ async function staff() {
 }
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const list = (fd: FormData, k: string) => fd.getAll(k).map(String).filter(Boolean);
+const cap = (x: string) => x.trim().charAt(0).toUpperCase() + x.trim().slice(1);
+const tags = (fd: FormData, k: string) => [...new Set(list(fd, k).map(cap).filter(Boolean))];
 const lines = (fd: FormData, k: string) => s(fd, k).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const refresh = () => revalidatePath('/', 'layout');
 const back = (path: string, msg: string, kind: 'saved' | 'error' = 'error'): never => redirect(`${path}${path.includes('?') ? '&' : '?'}${kind}=${encodeURIComponent(msg)}`);
@@ -57,7 +59,7 @@ export async function saveArticle(fd: FormData) {
 
   const row = {
     title, slug: slugify(s(fd, 'slug') || title), summary: s(fd, 'summary') || null, type: s(fd, 'type') || 'Commentary',
-    section: s(fd, 'section') || null, programme: s(fd, 'programme') || null, topics: list(fd, 'topics'), regions: list(fd, 'regions'),
+    section: s(fd, 'section') || null, programme: s(fd, 'programme') || null, topics: tags(fd, 'topics'), regions: tags(fd, 'regions'),
     body_html: cleanHtml(s(fd, 'body_html')), key_takeaways: lines(fd, 'key_takeaways'),
     hero_image_url: s(fd, 'hero_image_url') || null, hero_caption: s(fd, 'hero_caption') || null, pdf_url: s(fd, 'pdf_url') || null,
     featured: fd.get('featured') === 'on', status, published_at,
@@ -94,7 +96,7 @@ export async function saveExpert(fd: FormData) {
   const row = {
     name, slug: slugify(s(fd, 'slug') || name), title: s(fd, 'title') || null, role_group: s(fd, 'role_group') || null,
     photo_url: s(fd, 'photo_url') || null, bio_html: cleanHtml(s(fd, 'bio_html')),
-    expertise: list(fd, 'expertise'), regions: list(fd, 'regions'),
+    expertise: tags(fd, 'expertise'), regions: tags(fd, 'regions'),
     languages: s(fd, 'languages').split(',').map((x) => x.trim()).filter(Boolean), education: lines(fd, 'education'),
     media_contact_name: s(fd, 'media_contact_name') || null, media_contact_email: s(fd, 'media_contact_email') || null,
     linkedin_url: s(fd, 'linkedin_url') || null, x_url: s(fd, 'x_url') || null,
