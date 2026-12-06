@@ -11,7 +11,7 @@ import * as Y from 'yjs';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { SupabaseProvider, b64, unb64, type CollabStatus } from '@/lib/collab/provider';
 import { docExtensions } from '@/lib/docs/extensions';
-import { shareDocument, unshareDocument, documentToArticle } from '@/app/admin/doc-actions';
+import { documentToArticle } from '@/app/admin/doc-actions';
 
 type Person = { id: string; name: string; email: string };
 type Member = { user_id: string; access: string };
@@ -53,7 +53,13 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   const readOnly = me.access === 'view';
   const [title, setTitle] = useState(doc.title);
   const [mode, setMode] = useState<Mode>(readOnly ? 'view' : 'edit');
-  const [tab, setTab] = useState<'comments' | 'suggestions' | 'history' | 'share'>('comments');
+  const [tab, setTab] = useState<'comments' | 'suggestions' | 'history'>('comments');
+  const [mem, setMem] = useState<Member[]>(members);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [pick, setPick] = useState('');
+  const [pickAccess, setPickAccess] = useState('edit');
+  const [shareMsg, setShareMsg] = useState('');
+  const [shareBusy, setShareBusy] = useState(false);
   const [status, setStatus] = useState<CollabStatus>('connecting');
   const [peers, setPeers] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -296,116 +302,153 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   };
   const roots = comments.filter((c) => !c.parent_id);
   const open_ = roots.filter((c) => !c.resolved); const done = roots.filter((c) => c.resolved);
-  const shareable = people.filter((p) => p.id !== doc.ownerId && !members.some((m) => m.user_id === p.id) && p.id !== me.id);
+  const shareable = people.filter((p) => p.id !== doc.ownerId && !mem.some((m) => m.user_id === p.id) && p.id !== me.id);
+  const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
+  const addMember = async () => {
+    if (!pick) { setShareMsg('Choose a person first.'); return; }
+    setShareBusy(true); setShareMsg('');
+    const { error } = await supabaseBrowser().from('document_members').upsert({ document_id: doc.id, user_id: pick, access: pickAccess });
+    setShareBusy(false);
+    if (error) { setShareMsg('Could not add them: ' + error.message); return; }
+    setMem((m) => [...m.filter((x) => x.user_id !== pick), { user_id: pick, access: pickAccess }]); setPick(''); setShareMsg('Added. They will now see this document under Documents.');
+  };
+  const setAccess = async (uid: string, access: string) => {
+    const { error } = await supabaseBrowser().from('document_members').update({ access }).eq('document_id', doc.id).eq('user_id', uid);
+    if (error) { setShareMsg(error.message); return; }
+    setMem((m) => m.map((x) => (x.user_id === uid ? { ...x, access } : x)));
+  };
+  const removeMember = async (uid: string) => {
+    const { error } = await supabaseBrowser().from('document_members').delete().eq('document_id', doc.id).eq('user_id', uid);
+    if (error) { setShareMsg(error.message); return; }
+    setMem((m) => m.filter((x) => x.user_id !== uid)); setShareMsg('');
+  };
 
   return (
-    <div className="doc-ws">
-      <div className="doc-top">
-        <input className="doc-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Document title" />
-        <div className="doc-status"><span className={`dot ${status}`} />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting…' : 'Offline'}{peers.length > 0 && <span className="muted"> · {peers.join(', ')}</span>}</div>
-        {!readOnly && (
-          <select className="field doc-mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)} aria-label="Mode">
-            <option value="edit">Editing</option><option value="suggest">Suggesting</option><option value="view">Viewing</option>
-          </select>)}
-        <button type="button" className="btn ghost sm" onClick={() => setTab('share')}>Share</button>
-      </div>
-
-      <div className="doc-cols">
-        <div className="doc-center">
-          <div className="toolbar doc-toolbar" role="toolbar" aria-label="Formatting">
-            <B label="Title" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>Title</B>
-            <B label="Heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
-            <B label="Subheading" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
-            <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
-            <B label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i>I</i></B>
-            <B label="Link" on={editor.isActive('link')} run={link}>Link</B>
-            <B label="Bullet list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</B>
-            <B label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</B>
-            <B label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ Quote</B>
-            <B label="Insert Image" run={() => fileRef.current?.click()}>{busy ? 'Uploading…' : 'Image'}</B>
-            <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
-            <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
-            <button type="button" className="comment-btn" onClick={startComment} disabled={readOnly}>＋ Comment</button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
-          </div>
-          {mode === 'suggest' && <div className="doc-hint">Suggesting: what you type is added as a suggestion, and what you delete is crossed out. The author accepts or rejects it in the Suggestions tab. Pressing Enter and changing the formatting are not tracked.</div>}
-          {msg && <div className="note err" style={{ margin: '8px 0' }}>{msg}</div>}
-          <div className="doc-sheet"><EditorContent editor={editor} /></div>
+    <div className="dw">
+      <header className="dw-top">
+        <a className="dw-back" href="/admin/documents" aria-label="Back to Documents">← Documents</a>
+        <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Document title" />
+        <div className="dw-right">
+          <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
+          {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
+          {!readOnly && (
+            <div className="dw-seg" role="group" aria-label="Mode">
+              {([['edit', 'Editing'], ['suggest', 'Suggesting'], ['view', 'Viewing']] as const).map(([k, l]) => (
+                <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>))}
+            </div>)}
+          {me.canMakeArticle && !readOnly && (
+            <form action={documentToArticle} onSubmit={(e) => { (e.currentTarget.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
+              <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
+              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the suggestions first' : 'Turn this document into a draft article'}>Make Article</button>
+            </form>)}
+          <button type="button" className="dw-share" onClick={() => { setShareOpen(true); setShareMsg(''); }}>Share</button>
         </div>
+      </header>
 
-        <aside className="doc-side">
-          <div className="doc-tabs" role="tablist">
-            {([['comments', `Comments${open_.length ? ` (${open_.length})` : ''}`], ['suggestions', `Suggestions${groups.length ? ` (${groups.length})` : ''}`], ['history', 'History'], ['share', 'Share']] as const).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>))}
+      <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
+        <div className="g">
+          <B label="Heading 1" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>H1</B>
+          <B label="Heading 2" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</B>
+          <B label="Heading 3" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</B>
+        </div><span className="sep" />
+        <div className="g">
+          <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
+          <B label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i style={{ fontFamily: 'Georgia,serif' }}>I</i></B>
+          <B label="Link" on={editor.isActive('link')} run={link}><u>Link</u></B>
+        </div><span className="sep" />
+        <div className="g">
+          <B label="Bulleted list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</B>
+          <B label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</B>
+          <B label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ ”</B>
+          <B label="Insert image" run={() => fileRef.current?.click()}>{busy ? '…' : 'Image'}</B>
+        </div><span className="sep" />
+        <div className="g">
+          <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
+          <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
+        </div>
+        <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly}>＋ Add Comment</button>
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
+      </div>
+      {mode === 'suggest' && <div className="dw-hint"><b>Suggesting.</b> Your typing is added as a suggestion and deletions are crossed out. The owner accepts or rejects them in the Suggestions tab. Enter and formatting are not tracked.</div>}
+      {msg && <div className="dw-hint err">{msg}</div>}
+
+      <div className="dw-body">
+        <main className="dw-canvas"><div className="dw-page"><EditorContent editor={editor} /></div></main>
+
+        <aside className="dw-side">
+          <div className="dw-tabs" role="tablist">
+            {([['comments', 'Comments', open_.length], ['suggestions', 'Suggestions', groups.length], ['history', 'History', 0]] as const).map(([k, l, c]) => (
+              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{c > 0 && <em>{c}</em>}</button>))}
           </div>
 
-          {tab === 'comments' && (<div className="doc-panel">
+          {tab === 'comments' && (<div className="dw-panel">
             {composer && (<CommentBox quote={composer.quote} onCancel={() => setComposer(null)} onSubmit={(b) => addComment(b)} label="Comment" />)}
-            {!composer && !roots.length && <p className="muted">No comments yet. Select some text in the document and press <b>＋ Comment</b>.</p>}
+            {!composer && !roots.length && <div className="dw-empty"><b>No comments yet</b><span>Select some text, then press Add Comment.</span></div>}
             {open_.map((c) => (<Thread key={c.id} c={c} replies={comments.filter((r) => r.parent_id === c.id)} active={active === c.id} nameOf={nameOf} me={me} onJump={() => jump(c.id)} onReply={(b) => addComment(b, c.id)} onResolve={() => resolve(c)} onDelete={removeComment} canWrite={!readOnly} />))}
-            {done.length > 0 && <details style={{ marginTop: 14 }}><summary className="muted" style={{ cursor: 'pointer' }}>Resolved ({done.length})</summary>
+            {done.length > 0 && <details className="dw-done"><summary>Resolved ({done.length})</summary>
               {done.map((c) => (<Thread key={c.id} c={c} replies={comments.filter((r) => r.parent_id === c.id)} active={false} nameOf={nameOf} me={me} onJump={() => {}} onReply={() => {}} onResolve={() => {}} onDelete={removeComment} canWrite={false} />))}</details>}
           </div>)}
 
-          {tab === 'suggestions' && (<div className="doc-panel">
-            {!groups.length && <p className="muted">No suggestions. Switch to <b>Suggesting</b> in the menu at the top to propose changes without editing the text directly.</p>}
-            {groups.length > 1 && !readOnly && <div className="row-actions" style={{ justifyContent: 'flex-start', marginBottom: 12 }}><button className="btn sm" onClick={() => resolveAll(true)}>Accept All</button><button className="btn ghost sm" onClick={() => resolveAll(false)}>Reject All</button></div>}
-            {groups.map((g) => (<div key={g.sid} className="doc-card">
-              <div className="doc-meta"><b>{g.authorId === me.id ? 'You' : g.author}</b></div>
+          {tab === 'suggestions' && (<div className="dw-panel">
+            {!groups.length && <div className="dw-empty"><b>No suggestions</b><span>Switch to Suggesting at the top to propose changes without editing the text directly.</span></div>}
+            {groups.length > 1 && !readOnly && <div className="dw-row"><button className="dw-btn solid" onClick={() => resolveAll(true)}>Accept All</button><button className="dw-btn" onClick={() => resolveAll(false)}>Reject All</button></div>}
+            {groups.map((g) => (<div key={g.sid} className="dw-card">
+              <div className="dw-meta"><b>{g.authorId === me.id ? 'You' : g.author}</b></div>
               {g.delText && <p><span className="sug-del">{clip(g.delText)}</span></p>}
               {g.addText && <p><span className="sug-add">{clip(g.addText)}</span></p>}
-              {!readOnly && <div className="row-actions" style={{ justifyContent: 'flex-start', marginTop: 8 }}><button className="btn sm" onClick={() => resolveGroup(g, true)}>Accept</button><button className="btn ghost sm" onClick={() => resolveGroup(g, false)}>Reject</button></div>}
+              {!readOnly && <div className="dw-row"><button className="dw-btn solid" onClick={() => resolveGroup(g, true)}>Accept</button><button className="dw-btn" onClick={() => resolveGroup(g, false)}>Reject</button></div>}
             </div>))}
           </div>)}
 
-          {tab === 'history' && (<div className="doc-panel">
-            {!readOnly && <button className="btn sm" onClick={() => { const l = window.prompt('Name this version (optional)', ''); if (l !== null) snapshot(l.trim() || 'Saved version'); }}>Save a Version</button>}
-            <p className="hint">A version is also saved automatically every few minutes while people are editing.</p>
-            {preview && (<div className="doc-card" style={{ borderColor: '#2F6F8F' }}>
-              <div className="doc-meta"><b>Preview</b></div>
+          {tab === 'history' && (<div className="dw-panel">
+            {!readOnly && <button className="dw-btn solid" onClick={() => { const l = window.prompt('Name this version (optional)', ''); if (l !== null) snapshot(l.trim() || 'Saved version'); }}>Save a Version</button>}
+            <p className="dw-hint-s">A version is also saved automatically every few minutes while people are editing.</p>
+            {preview && (<div className="dw-card sel">
+              <div className="dw-meta"><b>Preview</b></div>
               <div className="doc-preview" dangerouslySetInnerHTML={{ __html: preview.html }} />
-              <div className="row-actions" style={{ justifyContent: 'flex-start', marginTop: 8 }}>{!readOnly && <button className="btn sm" onClick={restore}>Restore This Version</button>}<button className="btn ghost sm" onClick={() => setPreview(null)}>Close</button></div>
+              <div className="dw-row">{!readOnly && <button className="dw-btn solid" onClick={restore}>Restore This Version</button>}<button className="dw-btn" onClick={() => setPreview(null)}>Close</button></div>
             </div>)}
-            {versions.map((v) => (<button key={v.id} className={`doc-version${preview?.id === v.id ? ' on' : ''}`} onClick={() => open(v)}>
-              <b>{v.label ?? 'Auto-saved'}</b><span className="muted">{nameOf(v.created_by)} · {ago(v.created_at)}</span></button>))}
-            {!versions.length && <p className="muted">No versions yet.</p>}
-          </div>)}
-
-          {tab === 'share' && (<div className="doc-panel">
-            <p><b>{nameOf(doc.ownerId)}</b> <span className="muted">(owner)</span></p>
-            {members.map((m) => (<div key={m.user_id} className="doc-member"><span>{nameOf(m.user_id)} <em className="muted">· {m.access === 'edit' ? 'Can edit' : 'Can view'}</em></span>
-              {me.isOwner && <form action={unshareDocument}><input type="hidden" name="document_id" value={doc.id} /><input type="hidden" name="user_id" value={m.user_id} /><button className="link-btn">Remove</button></form>}</div>))}
-            {me.isOwner ? (<form action={shareDocument} className="form" style={{ marginTop: 14 }}>
-              <input type="hidden" name="document_id" value={doc.id} />
-              <div><label htmlFor="share-user">Add a Person</label>
-                <select id="share-user" name="user_id" className="field" required defaultValue="">
-                  <option value="" disabled>Choose someone…</option>{shareable.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.email})</option>)}</select></div>
-              <div><label htmlFor="share-access">They Can</label><select id="share-access" name="access" className="field"><option value="edit">Edit</option><option value="view">View only</option></select></div>
-              <div><button className="btn sm">Share</button></div>
-              {!shareable.length && <p className="hint">Everyone with an account already has access. New people can be added under Team.</p>}
-            </form>) : <p className="hint">Only the owner can change who has access.</p>}
-
-            {me.canMakeArticle && !readOnly && (<form action={documentToArticle} className="doc-article" onSubmit={(e) => { const f = e.currentTarget; (f.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
-              <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
-              <h4>Ready to Publish?</h4>
-              <p className="hint">Creates a draft article from this document. The document stays here. {doc.articleId ? 'An article was already created from it once.' : ''}</p>
-              <button className="btn orange sm" disabled={groups.length > 0}>Create an Article from This</button>
-              {groups.length > 0 && <p className="hint">Accept or reject the suggestions first.</p>}
-            </form>)}
+            {versions.map((v) => (<button key={v.id} className={`dw-version${preview?.id === v.id ? ' on' : ''}`} onClick={() => open(v)}>
+              <b>{v.label ?? 'Auto-saved'}</b><span>{nameOf(v.created_by)} · {ago(v.created_at)}</span></button>))}
+            {!versions.length && <div className="dw-empty"><b>No versions yet</b></div>}
           </div>)}
         </aside>
       </div>
+
+      {shareOpen && (
+        <div className="dw-modal" role="dialog" aria-modal="true" aria-label="Share this document" onClick={(e) => { if (e.target === e.currentTarget) setShareOpen(false); }}>
+          <div className="dw-dialog">
+            <div className="dw-dhead"><h2>Share “{clip(title, 40)}”</h2><button type="button" onClick={() => setShareOpen(false)} aria-label="Close">✕</button></div>
+            {me.isOwner && (<div className="dw-add">
+              <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Person">
+                <option value="">Choose a person…</option>{shareable.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.email}</option>)}</select>
+              <select value={pickAccess} onChange={(e) => setPickAccess(e.target.value)} aria-label="Access"><option value="edit">Can edit</option><option value="view">Can view</option></select>
+              <button type="button" className="dw-btn solid" onClick={addMember} disabled={shareBusy}>{shareBusy ? 'Adding…' : 'Add'}</button>
+            </div>)}
+            {me.isOwner && !shareable.length && <p className="dw-hint-s">Everyone on the team already has access. To add someone new, create their account under Team first.</p>}
+            {shareMsg && <p className={`dw-msg${shareMsg.startsWith('Could not') ? ' err' : ''}`}>{shareMsg}</p>}
+            <p className="dw-sub">People with access</p>
+            <ul className="dw-people">
+              <li><b className="av" style={{ background: '#0B2D4B' }}>{initials(nameOf(doc.ownerId))}</b><span>{nameOf(doc.ownerId)}</span><em>Owner</em></li>
+              {mem.map((m) => (<li key={m.user_id}><b className="av" style={{ background: '#2F6F8F' }}>{initials(nameOf(m.user_id))}</b><span>{nameOf(m.user_id)}</span>
+                {me.isOwner ? (<><select value={m.access} onChange={(e) => setAccess(m.user_id, e.target.value)} aria-label="Access"><option value="edit">Can edit</option><option value="view">Can view</option></select>
+                  <button type="button" className="dw-x" onClick={() => removeMember(m.user_id)} aria-label={`Remove ${nameOf(m.user_id)}`}>Remove</button></>) : <em>{m.access === 'edit' ? 'Can edit' : 'Can view'}</em>}</li>))}
+            </ul>
+            {!me.isOwner && <p className="dw-hint-s">Only the owner can change who has access.</p>}
+          </div>
+        </div>)}
     </div>
   );
 }
 
 function CommentBox({ quote, onSubmit, onCancel, label }: { quote?: string; onSubmit: (b: string) => void; onCancel?: () => void; label: string }) {
   const [v, setV] = useState('');
-  return (<div className="doc-card">
-    {quote && <blockquote className="doc-quote">{clip(quote, 120)}</blockquote>}
-    <textarea className="field" rows={3} value={v} onChange={(e) => setV(e.target.value)} placeholder="Write a comment…" autoFocus />
-    <div className="row-actions" style={{ justifyContent: 'flex-start', marginTop: 8 }}>
-      <button className="btn sm" onClick={() => { onSubmit(v); setV(''); }} disabled={!v.trim()}>{label}</button>{onCancel && <button className="btn ghost sm" onClick={onCancel}>Cancel</button>}</div></div>);
+  return (<div className="dw-card">
+    {quote && <blockquote className="dw-quote">{clip(quote, 120)}</blockquote>}
+    <textarea className="dw-ta" rows={3} value={v} onChange={(e) => setV(e.target.value)} placeholder="Write a comment…" autoFocus />
+    <div className="dw-row">
+      <button className="dw-btn solid" onClick={() => { onSubmit(v); setV(''); }} disabled={!v.trim()}>{label}</button>{onCancel && <button className="dw-btn" onClick={onCancel}>Cancel</button>}</div></div>);
 }
 
 function Thread({ c, replies, active, nameOf, me, onJump, onReply, onResolve, onDelete, canWrite }: {
@@ -414,13 +457,13 @@ function Thread({ c, replies, active, nameOf, me, onJump, onReply, onResolve, on
 }) {
   const [reply, setReply] = useState(false);
   const Row = ({ x }: { x: Comment }) => (<div className="doc-comment-row">
-    <div className="doc-meta"><b>{nameOf(x.author_id)}</b> · {ago(x.created_at)}{(x.author_id === me.id || me.isOwner) && <button className="link-btn" onClick={() => onDelete(x)}>Delete</button>}</div>
+    <div className="dw-meta"><b>{nameOf(x.author_id)}</b> · {ago(x.created_at)}{(x.author_id === me.id || me.isOwner) && <button className="dw-x" onClick={() => onDelete(x)}>Delete</button>}</div>
     <p style={{ whiteSpace: 'pre-wrap' }}>{x.body}</p></div>);
-  return (<div className={`doc-card${active ? ' active' : ''}`}>
-    {c.quote && <blockquote className="doc-quote" onClick={onJump} style={{ cursor: 'pointer' }}>{clip(c.quote, 120)}</blockquote>}
+  return (<div className={`dw-card${active ? ' sel' : ''}`}>
+    {c.quote && <blockquote className="dw-quote" onClick={onJump} style={{ cursor: 'pointer' }}>{clip(c.quote, 120)}</blockquote>}
     <Row x={c} />{replies.map((r) => <Row key={r.id} x={r} />)}
-    {canWrite && (<div className="row-actions" style={{ justifyContent: 'flex-start', marginTop: 8 }}>
-      <button className="btn ghost sm" onClick={() => setReply(!reply)}>Reply</button><button className="btn ghost sm" onClick={onResolve}>Resolve</button></div>)}
+    {canWrite && (<div className="dw-row">
+      <button className="dw-btn" onClick={() => setReply(!reply)}>Reply</button><button className="dw-btn" onClick={onResolve}>Resolve</button></div>)}
     {reply && <CommentBox label="Reply" onSubmit={(b) => { onReply(b); setReply(false); }} onCancel={() => setReply(false)} />}
   </div>);
 }
