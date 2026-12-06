@@ -47,6 +47,11 @@ nav='<nav aria-label="Main" style="display:flex;flex-wrap:wrap;gap:4px 32px;alig
 assert nav in hd
 hd=hd.replace(nav,nav+'<a href="/" style="font-size:15px;font-weight:500;display:flex;align-items:center;border-bottom:3px solid '+X("c('Home')")+';color:#0B2D4B">Home</a>',1)
 ft=links(body('Footer'))
+assert ' Open access publications. CC BY 4.0' in ft
+ft=ft.replace(' Open access publications. CC BY 4.0','')
+ctc='<a href="/contact" style="font-size:15px;font-weight:500;display:flex;align-items:center;border-bottom:3px solid '+X("c('Contact')")+';color:#0B2D4B">Contact</a>'
+assert ctc in hd, 'contact link'
+hd=hd.replace(ctc,'<a href="/forum" style="font-size:15px;font-weight:500;display:flex;align-items:center;border-bottom:3px solid '+X("c('Forum')")+';color:#0B2D4B">Red Sea Forum</a>'+ctc,1)
 ft=sub(ft,r'<form style="flex:1 1 420px;display:flex;flex-wrap:wrap;gap:10px">','<form data-rsi="subscribe" style="flex:1 1 420px;display:flex;flex-wrap:wrap;gap:10px">')
 ft=rep(ft,'<input id="fe" type="email"','<input id="fe" name="email" required type="email"')
 open(OUT+'lib/design/shared.ts','w').write("export function Header(active = ''): string {\n  const c = (x: string) => (active === x ? '#D45A1F' : 'transparent');\n  return %s;\n}\n\nexport function Footer(): string {\n  return %s;\n}\n"%(ts(hd),ts(ft)))
