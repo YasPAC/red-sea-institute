@@ -85,6 +85,20 @@ export async function saveArticle(fd: FormData) {
     if (status === 'scheduled' && (!published_at || new Date(published_at) <= new Date())) back(base, 'Pick a future date and time to schedule this article.');
   }
 
+  if (intent === 'submit' || intent === 'approve' || (intent === 'save' && ['scheduled', 'published'].includes(status))) {
+    const need: string[] = [];
+    if (!s(fd, 'summary')) need.push('Short Summary');
+    if (!s(fd, 'type')) need.push('Type');
+    if (!s(fd, 'programme')) need.push('Research Programme');
+    if (!list(fd, 'authors').length) need.push('an Author');
+    if (!s(fd, 'hero_image_url')) need.push('Main Image');
+    if (!s(fd, 'hero_caption')) need.push('Image Caption and Credit');
+    if (!lines(fd, 'key_takeaways').length) need.push('Key Takeaways');
+    if (tags(fd, 'topics').length < 2) need.push('at least two Topics');
+    if (tags(fd, 'regions').length < 1) need.push('at least one Region');
+    if (need.length) back(base, 'Before this can be submitted or published, please add: ' + need.join(', ') + '. You can save it as a draft meanwhile.');
+  }
+
   const row: Record<string, unknown> = {
     title, slug: slugify(s(fd, 'slug') || title), summary: s(fd, 'summary') || null, type: s(fd, 'type') || 'Commentary',
     section: s(fd, 'section') || null, programme: s(fd, 'programme') || null, topics: tags(fd, 'topics'), regions: tags(fd, 'regions'),

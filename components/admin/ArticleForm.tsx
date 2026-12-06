@@ -3,6 +3,7 @@ import RichEditor, { type CollabConfig } from './RichEditor';
 import FileField from './FileField';
 import DateTimeField from './DateTimeField';
 import ConfirmButton from './Confirm';
+import FormRules from './FormRules';
 import { ARTICLE_TYPES, REGIONS, TOPICS } from '@/lib/util';
 import { PROGRAMMES } from '@/lib/programmes';
 import type { Article } from '@/lib/types';
@@ -10,6 +11,7 @@ import type { Article } from '@/lib/types';
 export default function ArticleForm({ a, experts, authorIds = [], isEditor = true, readOnly = false, collab }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig }) {
   const Check = ({ name, vals, sel }: { name: string; vals: string[]; sel: string[] }) => (
     <div className="checks">{vals.map((v) => <label key={v}><input type="checkbox" name={name} value={v} defaultChecked={sel.includes(v)} />{v}</label>)}</div>);
+  const R = () => <span className="req" aria-hidden> *</span>;
   return (
     <>
     {a?.status === 'changes_requested' && a.review_note && (
@@ -18,13 +20,14 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
       <div className="review-banner"><h3>Submitted</h3><p>{isEditor ? 'This article is waiting for your decision. Use Approve and Publish or Send Back at the bottom.' : 'Your editor has this article. You will see their decision here.'}</p></div>)}
     <form action={saveArticle} className="form">
       {a?.id && <input type="hidden" name="id" value={a.id} />}
+      <FormRules />
       <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 18 }}>
       <div className="panel form">
-        <div><label htmlFor="title">Title</label><input id="title" name="title" className="field" defaultValue={a?.title} required style={{ fontSize: 22 }} /></div>
-        <div><label htmlFor="summary">Short Summary (shown in lists and on the home page)</label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
+        <div><label htmlFor="title">Title<R /></label><input id="title" name="title" className="field" defaultValue={a?.title} required style={{ fontSize: 22 }} /></div>
+        <div><label htmlFor="summary">Short Summary (shown in lists and on the home page)<R /></label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
         <div className="two">
-          <div><label htmlFor="type">Type</label><select id="type" name="type" className="field" defaultValue={a?.type ?? 'Commentary'}>{ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t.toUpperCase()}</option>)}</select></div>
-          <div><label htmlFor="programme">Research Programme</label><select id="programme" name="programme" className="field" defaultValue={a?.programme ?? ''}><option value="">None</option>{PROGRAMMES.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></div>
+          <div><label htmlFor="type">Type<R /></label><select id="type" name="type" className="field" defaultValue={a?.type ?? 'Commentary'}>{ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t.toUpperCase()}</option>)}</select></div>
+          <div><label htmlFor="programme">Research Programme<R /></label><select id="programme" name="programme" className="field" defaultValue={a?.programme ?? ''}><option value="">Choose a programme…</option>{PROGRAMMES.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></div>
         </div>
         <div className="two">
           <div><label htmlFor="section">Series Label (optional, e.g. Red Sea Briefing)</label><input id="section" name="section" className="field" defaultValue={a?.section ?? ''} /></div>
@@ -35,21 +38,21 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
       <div className="panel form">
         <h2 style={{ fontSize: 20 }}>Authors</h2>
         <div className="two">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i}><label htmlFor={`a${i}`}>Author {i + 1}</label><select id={`a${i}`} name="authors" className="field" defaultValue={authorIds[i] ?? ''}><option value="">None</option>{experts.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>))}</div>
+          <div key={i}><label htmlFor={`a${i}`}>Author {i + 1}{i === 0 && <R />}</label><select id={`a${i}`} name="authors" className="field" defaultValue={authorIds[i] ?? ''}><option value="">None</option>{experts.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>))}</div>
         <p className="hint">Add the author to &quot;Experts and Staff&quot; first if they are not in this list.</p>
       </div>
 
       <div className="panel form">
-        <FileField name="hero_image_url" label="Main Image" initial={a?.hero_image_url} folder="articles" />
-        <div><label htmlFor="hero_caption">Image Caption and Credit</label><input id="hero_caption" name="hero_caption" className="field" defaultValue={a?.hero_caption ?? ''} /></div>
-        <div><label htmlFor="key_takeaways">Key Takeaways (one per line, optional)</label><textarea id="key_takeaways" name="key_takeaways" className="field" rows={4} defaultValue={a?.key_takeaways?.join('\n')} /></div>
+        <FileField name="hero_image_url" label="Main Image *" initial={a?.hero_image_url} folder="articles" />
+        <div><label htmlFor="hero_caption">Image Caption and Credit<R /></label><input id="hero_caption" name="hero_caption" className="field" defaultValue={a?.hero_caption ?? ''} /></div>
+        <div><label htmlFor="key_takeaways">Key Takeaways (one per line)<R /></label><textarea id="key_takeaways" name="key_takeaways" className="field" rows={4} defaultValue={a?.key_takeaways?.join('\n')} /></div>
         <div><label>Article Text</label><RichEditor name="body_html" initial={a?.body_html ?? ''} readOnly={readOnly} collab={collab} /></div>
         <FileField name="pdf_url" label="PDF Download (optional)" initial={a?.pdf_url} accept="application/pdf" folder="pdf" />
       </div>
 
       <div className="panel form">
-        <div><label>Topics</label><Check name="topics" vals={TOPICS} sel={a?.topics ?? []} /></div>
-        <div><label>Regions</label><Check name="regions" vals={REGIONS} sel={a?.regions ?? []} /></div>
+        <div><label>Topics (choose at least two)<R /></label><Check name="topics" vals={TOPICS} sel={a?.topics ?? []} /></div>
+        <div><label>Regions (choose at least one)<R /></label><Check name="regions" vals={REGIONS} sel={a?.regions ?? []} /></div>
       </div>
 
       {isEditor ? (

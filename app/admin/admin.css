@@ -531,3 +531,4 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .ctx-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;font-size:14px;font-weight:500;color:#111;border-radius:5px;cursor:pointer}
 .ctx-menu button:hover{background:#2F6F8F;color:#fff}.ctx-menu button.on{font-weight:700;background:#EDF2FA}.ctx-menu button.on:hover{background:#2F6F8F}
 .ctx-menu hr{border:0;border-top:1px solid #e6e6e0;margin:5px 0}
+.req{color:#D45A1F;font-weight:700}
