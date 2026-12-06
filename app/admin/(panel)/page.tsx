@@ -36,7 +36,7 @@ export default async function Dashboard() {
         <h2>Most Read in the Last 30 Days</h2>
         <p className="muted" style={{ marginBottom: 12 }}>{sum('views')} reads and {sum('shares')} shares in total. Click an article to see countries and share channels.</p>
         {topRows.length ? (<table className="tbl"><thead><tr><th>Article</th><th>Last 7 Days</th><th>Last 30 Days</th><th>All Time</th><th>Shares</th></tr></thead><tbody>
-          {topRows.map((r: any) => (<tr key={r.id}><td><Link href={`/admin/articles/${r.id}`}>{r.title}</Link></td><td>{Number(r.views_7d)}</td><td>{Number(r.views_30d)}</td><td>{Number(r.views)}</td><td>{Number(r.shares)}</td></tr>))}</tbody></table>)
+          {topRows.map((r: any) => (<tr key={r.id}><td><Link href={`/admin/articles/${r.id}/insights`}>{r.title}</Link></td><td>{Number(r.views_7d)}</td><td>{Number(r.views_30d)}</td><td>{Number(r.views)}</td><td>{Number(r.shares)}</td></tr>))}</tbody></table>)
           : <p className="muted">No reads yet. They appear here once visitors open your articles.</p>}
       </div>
     </>
