@@ -363,39 +363,36 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         </div>
       </header>
 
-      <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
-        <div className="g">
-          <TB off={readOnly} label="Paragraph: normal text" on={editor.isActive('paragraph')} run={() => editor.chain().focus().setParagraph().run()}>Paragraph</TB>
-          <TB off={readOnly} label="Title: the biggest heading, for the top of the document" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>Title</TB>
-          <TB off={readOnly} label="Heading: a section heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</TB>
-          <TB off={readOnly} label="Subheading: a smaller heading under a section" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</TB>
-        </div><span className="sep" />
-        <div className="g">
-          <TB off={readOnly} label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></TB>
-          <TB off={readOnly} label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i style={{ fontFamily: 'Georgia,serif' }}>I</i></TB>
-          <TB off={readOnly} label="Link" on={editor.isActive('link')} run={link}><u>Link</u></TB>
-        </div><span className="sep" />
-        <div className="g">
-          <TB off={readOnly} label="Bulleted list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</TB>
-          <TB off={readOnly} label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</TB>
-          <TB off={readOnly} label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ ”</TB>
-          <TB off={readOnly} label="Insert image" run={() => fileRef.current?.click()}>{busy ? '…' : 'Image'}</TB>
-        </div><span className="sep" />
-        <div className="g">
-          <TB off={readOnly} label="Undo" run={() => editor.chain().focus().undo().run()}>↶</TB>
-          <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
-        </div>
-        <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly}>＋ Comment</button>
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
-      </div>
-      {mode === 'suggest' && <div className="dw-hint"><b>Track Changes is on.</b> Edited or deleted text stays visible: the original is crossed out and the new text is green. Open the <b>Changes</b> tab to accept (keep the new text) or reject (go back to the original). Turn it off to write freely.</div>}
-      {msg && <div className="dw-hint err">{msg}</div>}
-
       {bubble && !composer && (
         <button type="button" className="dw-bubble" style={{ top: bubble.top, left: bubble.left }}
           onMouseDown={(e) => e.preventDefault()} onClick={() => { startComment(); setBubble(null); }}>＋ Comment</button>)}
       <div className="dw-body">
-        <main className="dw-canvas"><div className="dw-page"><EditorContent editor={editor} /></div></main>
+        <main className="dw-canvas">
+        <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
+          <TB off={readOnly} label="Undo" run={() => editor.chain().focus().undo().run()}>↶</TB>
+          <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
+          <span className="sep" />
+          <select className="dw-style" aria-label="Text style" disabled={readOnly}
+            value={editor.isActive('heading', { level: 1 }) ? '1' : editor.isActive('heading', { level: 2 }) ? '2' : editor.isActive('heading', { level: 3 }) ? '3' : 'p'}
+            onChange={(e) => { const v = e.target.value; const c = editor.chain().focus(); if (v === 'p') c.setParagraph().run(); else c.setHeading({ level: Number(v) as 1 | 2 | 3 }).run(); }}>
+            <option value="p">Paragraph</option><option value="1">Title</option><option value="2">Heading</option><option value="3">Subheading</option>
+          </select>
+          <span className="sep" />
+          <TB off={readOnly} label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></TB>
+          <TB off={readOnly} label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i style={{ fontFamily: 'Georgia,serif' }}>I</i></TB>
+          <TB off={readOnly} label="Link" on={editor.isActive('link')} run={link}><u>Link</u></TB>
+          <span className="sep" />
+          <TB off={readOnly} label="Bulleted list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</TB>
+          <TB off={readOnly} label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</TB>
+          <TB off={readOnly} label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ ”</TB>
+          <TB off={readOnly} label="Insert image" run={() => fileRef.current?.click()}>{busy ? '…' : 'Image'}</TB>
+          <span className="sep" />
+          <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly} title="Select some text first, then press this">＋ Comment</button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
+        </div>
+        {mode === 'suggest' && <div className="dw-hint"><b>Track Changes is on.</b> Edited or deleted text stays visible: the original is crossed out and the new text is green. Open the <b>Changes</b> tab to accept (keep the new text) or reject (go back to the original). Turn it off to write freely.</div>}
+        {msg && <div className="dw-hint err">{msg}</div>}
+        <div className="dw-page"><EditorContent editor={editor} /></div></main>
 
         <div className="dw-side">
           <div className="dw-tabs" role="tablist">
