@@ -4,6 +4,9 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
 import { generateHTML, generateJSON } from '@tiptap/html';
+import { TextSelection } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import * as Y from 'yjs';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { SupabaseProvider, b64, unb64, type CollabStatus } from '@/lib/collab/provider';
@@ -20,6 +23,8 @@ type Props = {
   me: { id: string; name: string; color: string; access: 'edit' | 'view'; isOwner: boolean; canMakeArticle: boolean; isEditor: boolean };
   members: Member[]; people: Person[];
 };
+type Mode = 'edit' | 'suggest' | 'view';
+type Group = { sid: string; author: string; authorId: string; adds: { from: number; to: number }[]; dels: { from: number; to: number }[]; addText: string; delText: string };
 
 const ago = (d: string) => {
   const m = Math.round((Date.now() - new Date(d).getTime()) / 60000);
@@ -28,10 +33,27 @@ const ago = (d: string) => {
 };
 const clip = (t: string, n = 90) => (t.length > n ? t.slice(0, n) + '…' : t);
 
+function collectGroups(doc: PMNode): Group[] {
+  const map = new Map<string, Group>();
+  doc.descendants((node, pos) => {
+    if (!node.isText) return;
+    for (const m of node.marks) {
+      if (m.type.name !== 'suggestAdd' && m.type.name !== 'suggestDel') continue;
+      const sid = String(m.attrs.sid);
+      const g = map.get(sid) ?? { sid, author: String(m.attrs.author ?? 'Someone'), authorId: String(m.attrs.authorId ?? ''), adds: [], dels: [], addText: '', delText: '' };
+      const r = { from: pos, to: pos + node.nodeSize };
+      if (m.type.name === 'suggestAdd') { g.adds.push(r); g.addText += node.text; } else { g.dels.push(r); g.delText += node.text; }
+      map.set(sid, g);
+    }
+  });
+  return [...map.values()];
+}
+
 export default function DocWorkspace({ doc, state, me, members, people }: Props) {
   const readOnly = me.access === 'view';
   const [title, setTitle] = useState(doc.title);
-  const [tab, setTab] = useState<'comments' | 'history'>('comments');
+  const [mode, setMode] = useState<Mode>(readOnly ? 'view' : 'suggest');
+  const [tab, setTab] = useState<'comments' | 'suggestions' | 'history'>('comments');
   const [mem, setMem] = useState<Member[]>(members);
   const [shareOpen, setShareOpen] = useState(false);
   const [pick, setPick] = useState('');
@@ -42,12 +64,15 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   const [peers, setPeers] = useState<string[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [versions, setVersions] = useState<Version[]>([]);
-    const [composer, setComposer] = useState<{ from: number; to: number; quote: string } | null>(null);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [composer, setComposer] = useState<{ from: number; to: number; quote: string } | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ id: string; html: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [bubble, setBubble] = useState<{ top: number; left: number } | null>(null);
   const [msg, setMsg] = useState('');
+  const modeRef = useRef<Mode>(mode); modeRef.current = mode;
+  const sidRef = useRef({ id: '', at: 0 });
   const changed = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const nameOf = (id: string | null) => (id === me.id ? 'You' : people.find((p) => p.id === id)?.name ?? 'Someone');
@@ -61,17 +86,82 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ───────── suggesting mode ─────────
+  const attrs = () => {
+    const now = Date.now();
+    if (!sidRef.current.id || now - sidRef.current.at > 8000) sidRef.current.id = Math.random().toString(36).slice(2, 10);
+    sidRef.current.at = now;
+    return { sid: sidRef.current.id, author: me.name, authorId: me.id };
+  };
+  const suggestDelete = (view: EditorView, from: number, to: number) => {
+    const { schema } = view.state; const a = attrs(); let tr = view.state.tr;
+    const ranges: { from: number; to: number; own: boolean }[] = [];
+    view.state.doc.nodesBetween(from, to, (node, pos) => {
+      if (!node.isText) return true;
+      if (!node.marks.some((m) => m.type === schema.marks.suggestDel))
+        ranges.push({ from: Math.max(pos, from), to: Math.min(pos + node.nodeSize, to), own: node.marks.some((m) => m.type === schema.marks.suggestAdd && m.attrs.authorId === me.id) });
+      return false;
+    });
+    for (const r of ranges.reverse()) tr = r.own ? tr.delete(r.from, r.to) : tr.addMark(r.from, r.to, schema.marks.suggestDel.create(a));
+    return { tr, ownAll: ranges.length > 0 && ranges.every((r) => r.own) };
+  };
+  const suggestInsert = (view: EditorView, from: number, to: number, text: string) => {
+    const { schema } = view.state;
+    let tr = view.state.tr;
+    if (to > from) tr = suggestDelete(view, from, to).tr;
+    const pos = tr.mapping.map(to);
+    tr = tr.insert(pos, schema.text(text, [schema.marks.suggestAdd.create(attrs())]));
+    view.dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + text.length)));
+  };
+
   const editor = useEditor({
     extensions: [...docExtensions(), Collaboration.configure({ document: shared.ydoc }), CollaborationCursor.configure({ provider: shared.provider, user: { name: me.name, color: me.color } })],
     editable: !readOnly,
     immediatelyRender: false,
     editorProps: {
       attributes: { class: 'tiptap doc-body' },
+      handleTextInput(view, from, to, text) {
+        if (modeRef.current !== 'suggest') return false;
+        suggestInsert(view, from, to, text); return true;
+      },
+      handlePaste(view, event) {
+        if (modeRef.current !== 'suggest') return false;
+        const t = event.clipboardData?.getData('text/plain') ?? '';
+        if (!t || t.includes('\n')) return false;
+        const { from, to } = view.state.selection; suggestInsert(view, from, to, t); return true;
+      },
+      handleKeyDown(view, ev) {
+        if (modeRef.current !== 'suggest' || (ev.key !== 'Backspace' && ev.key !== 'Delete') || ev.metaKey || ev.ctrlKey || ev.altKey) return false;
+        const { from, to, empty, $from } = view.state.selection;
+        if (!empty) {
+          const { tr } = suggestDelete(view, from, to);
+          view.dispatch(tr.setSelection(TextSelection.create(tr.doc, Math.min(tr.mapping.map(from), tr.doc.content.size)))); ev.preventDefault(); return true;
+        }
+        const back = ev.key === 'Backspace';
+        if (back ? $from.parentOffset === 0 : $from.parentOffset === $from.parent.content.size) return false;
+        const a = back ? from - 1 : from, b = back ? from : from + 1;
+        const node = view.state.doc.nodeAt(a);
+        if (!node?.isText) return false;
+        ev.preventDefault();
+        if (node.marks.some((m) => m.type.name === 'suggestDel')) { view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, back ? a : b))); return true; }
+        const { tr, ownAll } = suggestDelete(view, a, b);
+        view.dispatch(tr.setSelection(TextSelection.create(tr.doc, Math.min(ownAll ? a : back ? a : b, tr.doc.content.size)))); return true;
+      },
       handleClick(view, pos) {
         const n = view.state.doc.nodeAt(pos);
         const m = n?.marks.find((x) => x.type.name === 'comment');
         if (m) { setActive(String(m.attrs.commentId)); setTab('comments'); }
+        if (n?.marks.some((x) => x.type.name === 'suggestAdd' || x.type.name === 'suggestDel')) setTab('suggestions');
         return false;
+      },
+      handleDOMEvents: {
+        cut(view, ev) {
+          if (modeRef.current !== 'suggest') return false;
+          const { from, to, empty } = view.state.selection; if (empty) return false;
+          ev.preventDefault();
+          navigator.clipboard?.writeText(view.state.doc.textBetween(from, to, '\n')).catch(() => {});
+          const { tr } = suggestDelete(view, from, to); view.dispatch(tr); return true;
+        },
       },
     },
     onUpdate: () => { changed.current = true; },
@@ -95,6 +185,14 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     window.addEventListener('scroll', upd, true); window.addEventListener('resize', upd);
     return () => { editor.off('selectionUpdate', upd); editor.off('focus', upd); window.removeEventListener('scroll', upd, true); window.removeEventListener('resize', upd); };
   }, [editor, readOnly]);
+
+  // suggestions list follows the document
+  useEffect(() => {
+    if (!editor) return;
+    const upd = () => setGroups(collectGroups(editor.state.doc));
+    upd(); editor.on('transaction', upd);
+    return () => { editor.off('transaction', upd); };
+  }, [editor]);
 
   // connection, presence and pings
   const loadComments = async () => {
@@ -173,6 +271,24 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   const removeComment = async (c: Comment) => { if (!c.parent_id) stripMark(c.id); await supabaseBrowser().from('document_comments').delete().eq('id', c.id); await loadComments(); ping(); };
   const jump = (id: string) => { setActive(id); const r = markRanges(id)[0]; if (r) { editor.chain().focus().setTextSelection(r.from).scrollIntoView().run(); } };
 
+  // ───────── suggestions ─────────
+  const resolveGroup = (g: Group, accept: boolean) => {
+    const { schema } = editor.state; let tr = editor.state.tr;
+    const ops = [
+      ...g.adds.map((r) => ({ ...r, del: !accept, type: 'add' as const })), ...g.dels.map((r) => ({ ...r, del: accept, type: 'del' as const })),
+    ].sort((a, b) => b.from - a.from);
+    for (const o of ops) tr = o.del ? tr.delete(o.from, o.to) : tr.removeMark(o.from, o.to, o.type === 'add' ? schema.marks.suggestAdd : schema.marks.suggestDel);
+    editor.view.dispatch(tr);
+  };
+  const resolveAll = (accept: boolean) => {
+    const { schema } = editor.state; let tr = editor.state.tr;
+    const ops: { from: number; to: number; del: boolean; type: 'add' | 'del' }[] = [];
+    for (const g of collectGroups(editor.state.doc)) { g.adds.forEach((r) => ops.push({ ...r, del: !accept, type: 'add' })); g.dels.forEach((r) => ops.push({ ...r, del: accept, type: 'del' })); }
+    ops.sort((a, b) => b.from - a.from);
+    for (const o of ops) tr = o.del ? tr.delete(o.from, o.to) : tr.removeMark(o.from, o.to, o.type === 'add' ? schema.marks.suggestAdd : schema.marks.suggestDel);
+    editor.view.dispatch(tr);
+  };
+
   // ───────── versions ─────────
   const open = async (v: Version) => {
     const { data } = await supabaseBrowser().from('document_versions').select('html').eq('document_id', doc.id).eq('id', v.id).single();
@@ -187,8 +303,6 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   };
 
   // ───────── toolbar ─────────
-  const B = ({ on, run, children, label }: { on?: boolean; run: () => void; children: React.ReactNode; label: string }) => (
-    <button type="button" className={on ? 'on' : ''} onClick={run} title={label} aria-label={label} disabled={readOnly}>{children}</button>);
   const link = () => {
     const prev = editor.getAttributes('link').href as string | undefined;
     const url = window.prompt('Link address (leave empty to remove)', prev ?? 'https://');
@@ -235,10 +349,15 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         <div className="dw-right">
           <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
           {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
+          {!readOnly && (
+            <button type="button" className={`dw-switch${mode === 'suggest' ? ' on' : ''}`} role="switch" aria-checked={mode === 'suggest'} onClick={() => setMode(mode === 'suggest' ? 'edit' : 'suggest')}
+              title="When on, anything you edit or delete is marked (the original crossed out, the new text in green) until someone accepts or rejects it.">
+              <span className="knob" /><span>Track Changes</span>
+            </button>)}
           {me.canMakeArticle && !readOnly && (
             <form action={documentToArticle} onSubmit={(e) => { (e.currentTarget.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
               <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
-              <button className="dw-btn" title="Turn this Word Document into a draft article">Make Article</button>
+              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the tracked changes first' : 'Turn this Word Document into a draft article'}>Make Article</button>
             </form>)}
           <button type="button" className="dw-share" onClick={() => { setShareOpen(true); setShareMsg(''); }}>Share</button>
         </div>
@@ -246,28 +365,30 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
 
       <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
         <div className="g">
-          <B label="Title: the biggest heading, for the top of the document" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>Title</B>
-          <B label="Heading: a section heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
-          <B label="Subheading: a smaller heading under a section" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
+          <TB off={readOnly} label="Paragraph: normal text" on={editor.isActive('paragraph')} run={() => editor.chain().focus().setParagraph().run()}>Paragraph</TB>
+          <TB off={readOnly} label="Title: the biggest heading, for the top of the document" on={editor.isActive('heading', { level: 1 })} run={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}>Title</TB>
+          <TB off={readOnly} label="Heading: a section heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</TB>
+          <TB off={readOnly} label="Subheading: a smaller heading under a section" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</TB>
         </div><span className="sep" />
         <div className="g">
-          <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
-          <B label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i style={{ fontFamily: 'Georgia,serif' }}>I</i></B>
-          <B label="Link" on={editor.isActive('link')} run={link}><u>Link</u></B>
+          <TB off={readOnly} label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></TB>
+          <TB off={readOnly} label="Italic" on={editor.isActive('italic')} run={() => editor.chain().focus().toggleItalic().run()}><i style={{ fontFamily: 'Georgia,serif' }}>I</i></TB>
+          <TB off={readOnly} label="Link" on={editor.isActive('link')} run={link}><u>Link</u></TB>
         </div><span className="sep" />
         <div className="g">
-          <B label="Bulleted list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</B>
-          <B label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</B>
-          <B label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ ”</B>
-          <B label="Insert image" run={() => fileRef.current?.click()}>{busy ? '…' : 'Image'}</B>
+          <TB off={readOnly} label="Bulleted list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</TB>
+          <TB off={readOnly} label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</TB>
+          <TB off={readOnly} label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ ”</TB>
+          <TB off={readOnly} label="Insert image" run={() => fileRef.current?.click()}>{busy ? '…' : 'Image'}</TB>
         </div><span className="sep" />
         <div className="g">
-          <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
-          <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
+          <TB off={readOnly} label="Undo" run={() => editor.chain().focus().undo().run()}>↶</TB>
+          <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
         </div>
         <button type="button" className="dw-comment" onClick={startComment} disabled={readOnly}>＋ Comment</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
       </div>
+      {mode === 'suggest' && <div className="dw-hint"><b>Track Changes is on.</b> Edited or deleted text stays visible: the original is crossed out and the new text is green. Open the <b>Changes</b> tab to accept (keep the new text) or reject (go back to the original). Turn it off to write freely.</div>}
       {msg && <div className="dw-hint err">{msg}</div>}
 
       {bubble && !composer && (
@@ -278,7 +399,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
 
         <div className="dw-side">
           <div className="dw-tabs" role="tablist">
-            {([['comments', 'Comments', open_.length], ['history', 'History', 0]] as const).map(([k, l, c]) => (
+            {([['comments', 'Comments', open_.length], ['suggestions', 'Changes', groups.length], ['history', 'History', 0]] as const).map(([k, l, c]) => (
               <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{c > 0 && <em>{c}</em>}</button>))}
           </div>
 
@@ -288,6 +409,17 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
             {open_.map((c) => (<Thread key={c.id} c={c} replies={comments.filter((r) => r.parent_id === c.id)} active={active === c.id} nameOf={nameOf} me={me} onJump={() => jump(c.id)} onReply={(b) => addComment(b, c.id)} onResolve={() => resolve(c)} onDelete={removeComment} canWrite={!readOnly} />))}
             {done.length > 0 && <details className="dw-done"><summary>Resolved ({done.length})</summary>
               {done.map((c) => (<Thread key={c.id} c={c} replies={comments.filter((r) => r.parent_id === c.id)} active={false} nameOf={nameOf} me={me} onJump={() => {}} onReply={() => {}} onResolve={() => {}} onDelete={removeComment} canWrite={false} />))}</details>}
+          </div>)}
+
+          {tab === 'suggestions' && (<div className="dw-panel">
+            {!groups.length && <div className="dw-empty"><b>No changes to review</b><span>When someone edits or deletes text, the original shows crossed out with the new text beside it, and you accept or reject it here.</span></div>}
+            {groups.length > 1 && !readOnly && <div className="dw-row"><button className="dw-btn solid" onClick={() => resolveAll(true)}>Accept All</button><button className="dw-btn" onClick={() => resolveAll(false)}>Reject All</button></div>}
+            {groups.map((g) => (<div key={g.sid} className="dw-card">
+              <div className="dw-meta"><b>{g.authorId === me.id ? 'You' : g.author}</b></div>
+              {g.delText && <p><span className="sug-del">{clip(g.delText)}</span></p>}
+              {g.addText && <p><span className="sug-add">{clip(g.addText)}</span></p>}
+              {!readOnly && <div className="dw-row"><button className="dw-btn solid" onClick={() => resolveGroup(g, true)}>Accept</button><button className="dw-btn" onClick={() => resolveGroup(g, false)}>Reject</button></div>}
+            </div>))}
           </div>)}
 
           {tab === 'history' && (<div className="dw-panel">
@@ -329,6 +461,10 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         </div>)}
     </div>
   );
+}
+
+function TB({ on, run, children, label, off }: { on?: boolean; run: () => void; children: React.ReactNode; label: string; off?: boolean }) {
+  return <button type="button" className={on ? 'on' : ''} onMouseDown={(e) => e.preventDefault()} onClick={run} title={label} aria-label={label} disabled={off}>{children}</button>;
 }
 
 function CommentBox({ quote, onSubmit, onCancel, label }: { quote?: string; onSubmit: (b: string) => void; onCancel?: () => void; label: string }) {
