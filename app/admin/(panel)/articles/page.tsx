@@ -15,7 +15,7 @@ export default async function Articles() {
         {data?.map((a) => (<tr key={a.id}>
           <td><Link href={`/admin/articles/${a.id}/insights`} style={{ fontWeight: 600 }}>{a.title}</Link>{a.featured && <span className="pill" style={{ marginLeft: 8 }}>Featured</span>}</td>
           <td style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 13, fontWeight: 600 }}>{a.type}</td><td><span className={`pill ${a.status}`}>{a.status}</span></td><td>{fmtDate(a.published_at)}</td><td>{Number(stats.get(a.id)?.views ?? 0)}</td><td>{Number(stats.get(a.id)?.shares ?? 0)}</td>
-          <td style={{ whiteSpace: 'nowrap' }}><Link href={`/admin/articles/${a.id}/insights`} style={{ fontWeight: 600 }}>Insights</Link> · <Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>Edit</Link>{a.status === 'published' && <> · <a href={`/publications/${a.slug}`} target="_blank">View ↗</a></>}</td></tr>))}
+          <td><div className="row-actions"><Link className="btn ghost sm" href={`/admin/articles/${a.id}/insights`}>Insights</Link><Link className="btn ghost sm" href={`/admin/articles/${a.id}`}>Edit</Link>{a.status === 'published' && <a className="btn ghost sm" href={`/publications/${a.slug}`} target="_blank">View ↗</a>}</div></td></tr>))}
         {!data?.length && <tr><td colSpan={7} className="muted">No articles yet.</td></tr>}
       </tbody></table>
     </>
