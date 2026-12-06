@@ -15,9 +15,11 @@ export async function POST(req: Request) {
     const kind = b?.kind === 'share' ? 'share' : b?.kind === 'view' ? 'view' : '';
     if (!slug || !kind) return new NextResponse(null, { status: 400 });
     const channel = kind === 'share' && CHANNELS.includes(b?.channel) ? b.channel : null;
+    const c = (req.headers.get('x-vercel-ip-country') ?? '').toUpperCase();
+    const country = /^[A-Z]{2}$/.test(c) ? c : null;
     const sb = supabaseAdmin();
     const { data: a } = await sb.from('articles').select('id').eq('slug', slug).in('status', ['published', 'scheduled']).lte('published_at', new Date().toISOString()).maybeSingle();
-    if (a) await sb.from('article_events').insert({ article_id: a.id, kind, channel });
+    if (a) await sb.from('article_events').insert({ article_id: a.id, kind, channel, country });
   } catch {}
   return new NextResponse(null, { status: 204 });
 }
