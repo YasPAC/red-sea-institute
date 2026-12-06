@@ -3,7 +3,8 @@ reset()
 G=body('Geopolitics')
 hero=G[G.index('<section style="background:radial-gradient'):]; hero=hero[:hero.index('</section>')+10]
 hero=re.sub(r'<p style="margin:0 0 40px;font-size:14px.*?</p>','<p style="margin:0 0 40px;font-size:14px;color:#C9D3DC"><a href="Main.dc.html" style="color:#C9D3DC">Home</a> &nbsp;/&nbsp; <span style="color:#fff">Red Sea Forum</span></p>',hero,count=1,flags=re.S)
-hero=rep(hero,'Research programme 01','Red Sea Institute')
+hero=sub(hero,r'<p style="margin:0 0 16px;[^>]*>Research programme 01</p>','')
+assert 'Research programme' not in hero
 hero=sub(hero,r'(<h1[^>]*>)Geopolitical Competition and Regional Order(</h1>)',lambda m:m.group(1)+'Red Sea Forum'+m.group(2))
 LEDE="A platform for dialogue and exchange"
 hero=sub(hero,r'(<p style="margin:26px 0 0;[^>]*>).*?(</p>)</div></section>',lambda m:m.group(1)+LEDE+m.group(2)+'</div></section>')
