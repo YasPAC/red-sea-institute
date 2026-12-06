@@ -5,6 +5,7 @@ import ConfirmButton from './Confirm';
 import SpeakersField from './SpeakersField';
 import type { EventRow } from '@/lib/types';
 
+const EVENT_TYPES = ['Forum', 'Conference', 'Webinar', 'Roundtable', 'Workshop', 'Seminar', 'Panel Discussion', 'Briefing', 'Book Launch', 'Report Launch'];
 const ZONES = ['Africa/Djibouti', 'Africa/Cairo', 'Africa/Nairobi', 'Asia/Riyadh', 'Asia/Dubai', 'Europe/London', 'Europe/Brussels', 'America/New_York', 'UTC'];
 
 export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; people?: { id: string; name: string; title: string | null; photo_url: string | null }[] }) {
@@ -15,7 +16,8 @@ export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; p
         <div className="panel form">
           <div><label htmlFor="title">Event Title</label><input id="title" name="title" className="field" defaultValue={e?.title} required style={{ fontSize: 22 }} /></div>
           <div className="two">
-            <div><label htmlFor="type">Type (Conference, Webinar, Roundtable…)</label><input id="type" name="type" className="field" defaultValue={e?.type ?? 'Conference'} /></div>
+            <div><label htmlFor="type">Type</label><select id="type" name="type" className="field" defaultValue={e?.type ?? 'Conference'}>
+              {[...(e?.type && !EVENT_TYPES.includes(e.type) ? [e.type] : []), ...EVENT_TYPES].map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
             <div><label htmlFor="format">Format</label><select id="format" name="format" className="field" defaultValue={e?.format ?? 'In person'}><option>In person</option><option>Online</option><option>Hybrid</option></select></div>
           </div>
           <div><label htmlFor="summary">Short Description</label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={e?.summary ?? ''} /></div>
