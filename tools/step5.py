@@ -64,7 +64,7 @@ def must(h,a,b):
     assert a in h,a[:60]; return h.replace(a,b,1)
 def about_edit(h):
     m=re.search(r'<p style="margin:0 0 56px;padding-left:28px;border-left:4px solid #D45A1F;[^>]*>The Red Sea is an increasingly.*?</p>',h,re.S)
-    h=h[:m.start()]+lede_html("The Red Sea has become an increasingly important arena of international politics, shaped by the interests and interactions of African and Middle Eastern states, regional powers and international actors.","Political and security relationships, economic interests and external partnerships are evolving across the region, with implications that extend beyond its immediate geography to wider regional and international affairs.")+h[m.end():]
+    h=h[:m.start()]+lede_html("The Red Sea is an increasingly consequential arena of international politics, where African and Middle Eastern regional dynamics intersect with wider geopolitical competition.","Its surrounding states pursue distinct political, economic and security priorities while navigating relationships with regional powers and international actors. These dynamics connect developments within the Red Sea region to wider questions of international security, political order and economic relations.")+h[m.end():]
     h=must(h,'The Institute approaches the Red Sea as a connected strategic space, while recognising the distinct interests, priorities and agency of the states and societies that surround it.','The Institute recognises the Red Sea as a connected strategic space, shaped by the interests, priorities and decisions of the states and societies that surround it.')
     h=must(h,'>What RSI examines</h2>','>What RSI Examines</h2>')
     h=must(h,'>Regional dynamics</p>','>Regional Dynamics</p>')
