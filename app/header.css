@@ -1,14 +1,10 @@
 /* Sticky header that condenses on scroll */
 header[aria-label], body > div > header, header:has(> div[aria-hidden="true"]) { position: sticky !important; top: 0; }
-header:has(> div[aria-hidden="true"]) > div[aria-hidden="true"] { transition: height .25s ease; }
 header:has(> div[aria-hidden="true"]) > div:nth-child(2) { transition: box-shadow .25s ease; }
-header:has(> div[aria-hidden="true"]) > div:nth-child(2) > div { transition: min-height .25s ease; }
-header:has(> div[aria-hidden="true"]) a[aria-label] { transition: padding .25s ease; }
-header:has(> div[aria-hidden="true"]) a[aria-label] svg { transition: width .25s ease; }
-header:has(> div[aria-hidden="true"]) .ddb { transition: min-height .25s ease; }
 header.rsi-compact > div[aria-hidden="true"] { height: 0 !important; overflow: hidden; }
 header.rsi-compact > div:nth-child(2) { box-shadow: 0 6px 18px -10px rgba(11,45,75,.35); }
 header.rsi-compact > div:nth-child(2) > div { min-height: 60px !important; }
 header.rsi-compact a[aria-label] { padding-top: 6px !important; padding-bottom: 6px !important; }
 header.rsi-compact a[aria-label] svg { width: 132px !important; }
 header.rsi-compact .ddb { min-height: 60px !important; }
+html { overflow-anchor: none; }

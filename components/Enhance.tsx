@@ -63,7 +63,19 @@ export default function Enhance() {
     };
 
     const hdr = document.querySelector('header') as HTMLElement | null;
-    const onScroll = () => hdr?.classList.toggle('rsi-compact', window.scrollY > 80);
+    // Hysteresis: the header shrinks by ~85px, which moves the page; using two different thresholds stops it flickering at the edge.
+    let compact = false;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!compact && y > 160) compact = true;
+      else if (compact && y < 40) compact = false;
+      else return;
+      if (!hdr) return;
+      // Keep the page height constant when the header shrinks, so content never jumps while scrolling.
+      const before = hdr.offsetHeight;
+      hdr.classList.toggle('rsi-compact', compact);
+      hdr.style.marginBottom = compact ? `${before - hdr.offsetHeight}px` : '';
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
