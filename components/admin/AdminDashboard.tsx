@@ -43,13 +43,13 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
   const cmax = Math.max(1, ...countries.map((c) => n(c.reads)));
   const nm = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
-  const Tile = ({ v, l, h, c, d }: { v: number; l: string; h?: string; c: string; d?: number | null }) => (
+  const Tile = ({ v, l, h, c, d }: { v: number; l: string; h?: React.ReactNode; c: string; d?: number | null }) => (
     <div className="cd-tile"><div className="cd-label"><i style={{ background: c }} />{l}</div><div className="cd-num">{fmt(v)}{d != null && <span className={`cd-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</span>}</div>{h && <div className="cd-hint">{h}</div>}</div>);
 
   const Summary = ({ title, r }: { title: string; r: any }) => (<>
     <div className="cd-weekhead"><h2>{title}</h2></div>
     <div className="cd-tiles">
-      <Tile v={n(r?.articles) + n(r?.videos)} l="Outputs" h={`${fmt(n(r?.articles))} publications · ${fmt(n(r?.videos))} Take Five videos`} c="#D45A1F" />
+      <Tile v={n(r?.articles) + n(r?.videos)} l="Outputs" h={<>{fmt(n(r?.articles))} publications<br />{fmt(n(r?.videos))} Take Five videos</>} c="#D45A1F" />
       <Tile v={n(r?.reads)} l="Article Reads" h={`${fmt(n(r?.shares))} shares`} c="#2A7A4B" />
       <Tile v={n(r?.visits)} l="Website Visits" h={r?.tracking_since ? `Counted since ${fmtDate(r.tracking_since)}` : 'Counting starts with the next visit'} c="#0B2D4B" />
       <Tile v={n(r?.subscribers)} l="New Subscribers" h={`${fmt(n(r?.messages))} messages received`} c="#8A6D1D" />

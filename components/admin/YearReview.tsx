@@ -22,7 +22,7 @@ export default async function YearReview({ sb, year }: { sb: any; year: number }
   const nm = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const W = 760, H = 170, bw = W / 12;
-  const Tile = ({ v, l, h, c }: { v: number; l: string; h?: string; c: string }) => (
+  const Tile = ({ v, l, h, c }: { v: number; l: string; h?: React.ReactNode; c: string }) => (
     <div className="cd-tile" style={{ borderTopColor: c }}><div className="cd-num">{fmt(v)}</div><div className="cd-label">{l}</div>{h && <div className="cd-hint">{h}</div>}</div>);
 
   return (<section className="yr">
@@ -32,7 +32,7 @@ export default async function YearReview({ sb, year }: { sb: any; year: number }
     </div>
 
     <div className="cd-tiles">
-      <Tile v={total} l="Outputs" h={`${fmt(articles)} publications · ${fmt(n(r.videos))} Take Five videos`} c="#D45A1F" />
+      <Tile v={total} l="Outputs" h={<>{fmt(articles)} publications<br />{fmt(n(r.videos))} Take Five videos</>} c="#D45A1F" />
       <Tile v={n(r.events_held)} l="Events Held" h={n(r.events_upcoming) ? `${fmt(n(r.events_upcoming))} more coming up` : undefined} c="#2F6F8F" />
       <Tile v={n(r.registrations)} l="Event Registrations" c="#6B4E9B" />
       <Tile v={n(r.reads)} l="Article Reads" h={`${fmt(n(r.shares))} shares`} c="#2A7A4B" />
