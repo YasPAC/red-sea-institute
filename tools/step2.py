@@ -58,6 +58,10 @@ x=rep(x,reel_svg,X('v.mux_playback_id ? art(muxThumb(v.mux_playback_id), "") : "
 pb0=x.index('<a href="/experts/'+X('esc(v.expert.slug)'))
 pb1=elem_end(x,pb0)
 x=x[:pb0]+X("v.expert ? "+ts(x[pb0:pb1])+" : ''")+x[pb1:]
+def fit(t):
+    assert 'min-height:clamp(560px,100vh,1000px)' in t and 'height:clamp(420px,calc(100vh - 64px),900px)' in t
+    return t.replace('min-height:clamp(560px,100vh,1000px)','min-height:clamp(560px,calc(100vh - 100px),1000px)').replace('height:clamp(420px,calc(100vh - 64px),900px)','height:clamp(420px,calc(100vh - 170px),900px)')
+x=fit(x); o=fit(o)
 take_t=X('v ? '+ts(x)+' : '+ts(o))
 
 # ---------------- EVENT ----------------
