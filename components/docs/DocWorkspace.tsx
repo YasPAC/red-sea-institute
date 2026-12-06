@@ -393,7 +393,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         {msg && <div className="dw-hint err">{msg}</div>}
         <div className="dw-page"><EditorContent editor={editor} /></div></main>
 
-        <div className="dw-side">
+        <div className="dw-sidecol"><div className="dw-side">
           <div className="dw-tabs" role="tablist">
             {([['comments', 'Comments', open_.length], ['suggestions', 'Changes', groups.length], ['history', 'History', 0]] as const).map(([k, l, c]) => (
               <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}{c > 0 && <em>{c}</em>}</button>))}
@@ -430,7 +430,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
               <b>{v.label ?? 'Auto-saved'}</b><span>{nameOf(v.created_by)} · {ago(v.created_at)}</span></button>))}
             {!versions.length && <div className="dw-empty"><b>No versions yet</b></div>}
           </div>)}
-        </div>
+        </div></div>
       </div>
 
       {shareOpen && (

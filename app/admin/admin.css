@@ -506,3 +506,5 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .dw-tabs button{height:100%;padding:0 6px;border-radius:999px 999px 0 0}
 .dw-tabs button.on{background:transparent}
 .dw-side .dw-panel{border-top:1px solid #d3dbe8}
+.dw-sidecol{align-self:stretch;min-width:0}
+.dw-sidecol .dw-side{position:sticky;top:8px;margin:10px 24px 0 0}
