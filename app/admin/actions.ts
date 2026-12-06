@@ -13,7 +13,8 @@ async function staff() {
 }
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 const list = (fd: FormData, k: string) => fd.getAll(k).map(String).filter(Boolean);
-const cap = (x: string) => x.trim().charAt(0).toUpperCase() + x.trim().slice(1);
+const SMALL = new Set(['and', 'or', 'of', 'the', 'in', 'on', 'for', 'to', 'a', 'an', 'at', 'by', 'with', 'vs', 'nor', 'but']);
+const cap = (x: string) => x.trim().split(/\s+/).map((w, i) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 const tags = (fd: FormData, k: string) => [...new Set(list(fd, k).map(cap).filter(Boolean))];
 const lines = (fd: FormData, k: string) => s(fd, k).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
 const refresh = () => revalidatePath('/', 'layout');
