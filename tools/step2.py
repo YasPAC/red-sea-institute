@@ -103,7 +103,12 @@ about_t=h[secs[4][0]:secs[4][1]]
 assert 'min-height:460px' in about_t
 about_t=about_t.replace('min-height:460px','min-height:620px').replace('padding:64px 72px 64px 56px','padding:80px 72px 80px 56px')
 g=lambda i:h[secs[i][1]:secs[i+1][0]]
+FIT="min-height:max(560px,calc(100vh - 68px))"
+def fullh(t):
+    return t.replace('min-height:clamp(560px,100vh,1000px)',FIT).replace('min-height:clamp(560px,calc(100vh - 100px),900px)',FIT)
+about_t=fullh(about_t)
 out=h[:secs[0][0]]+hero_t+g(0)+latest_t+g(1)+take_t+g(2)+event_t+g(3)+about_t+h[secs[-1][1]:]
+out=fullh(out)
 out=links(out)
 mod="""import { Header, Footer } from '../shared';
 import { AVATARS } from '../faces';

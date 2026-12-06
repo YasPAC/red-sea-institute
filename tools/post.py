@@ -1,0 +1,26 @@
+"""Post-process generated page templates so that article bylines and dates link to the article, not to authors.
+Run after tools/step*.py:  python3 tools/post.py   (from the repository root)"""
+import re
+P='lib/design/pages/'
+def rw(name,fn):
+    t=open(P+name).read(); t2=fn(t); open(P+name,'w').write(t2)
+UNLINK=re.compile(r'<a href="/experts(?:/[^"]*)?" style="color:inherit">(.*?)</a>')
+def home(t):
+    t=UNLINK.sub(r'\1',t)
+    # hero byline + date
+    t,n1=re.subn(r'(<p class="hf" style="margin:28px 0 0;font-size:19px;font-weight:600;color:#fff">By .*?</p><p style="margin:6px 0 0;font-size:15px;color:#9DB0C1">.*?</p>)(<a class="bl" href="([^"]+)")',
+        lambda m:'<a href="%s" style="display:block;color:inherit">%s</a>%s'%(m.group(3),m.group(1),m.group(2)),t,flags=re.S)
+    t,n2=cards(t); print('home hero',n1,'cards',n2); return t
+CARD=re.compile(r'(<a href="([^"]+)" style="display:flex;flex-direction:column;flex:1[^"]*">(?:(?!</a>).)*</a>)<div (style="padding:14px 22px;border-top:1.25px solid #0B2D4B;font-size:14px;font-weight:600">)(By .*?)</div>',re.S)
+def cards(t): return CARD.subn(lambda m:'%s<a href="%s" %s%s</a>'%(m.group(1),m.group(2),m.group(3).replace('style="','style="display:block;color:inherit;'),m.group(4)),t)
+def expert(t):
+    t=UNLINK.sub(r'\1',t); t,n=cards(t); print('expert cards',n); return t
+ROW=re.compile(r'<span style="font-size:13px;color:#4A5A6A">(.{0,80}?)</span></div><a class="hf" href="([^"]+)" (style="[^"]*">)(.*?)</a><span style="font-size:14px;color:#4A5A6A">(By .*?)</span>',re.S)
+def pubs(t):
+    t=UNLINK.sub(r'\1',t)
+    t,n=ROW.subn(lambda m:'<a href="%s" style="font-size:13px;color:#4A5A6A">%s</a></div><a class="hf" href="%s" %s%s</a><a href="%s" style="font-size:14px;color:#4A5A6A">%s</a>'%(m.group(2),m.group(1),m.group(2),m.group(3),m.group(4),m.group(2),m.group(5)),t)
+    print('publication rows',n); return t
+REL=re.compile(r'(<a href="(/publications/\$\{esc\(r\.slug\)\})" style="display:flex;flex-direction:column;gap:12px;color:inherit">.*?</a>)<span style="font-size:13px;color:#4A5A6A">(By .*?)</span>',re.S)
+def article(t):
+    t,n=REL.subn(lambda m:'%s<a href="%s" style="font-size:13px;color:#4A5A6A">%s</a>'%(m.group(1),m.group(2),m.group(3)),t); print('related',n); return t
+rw('home.ts',home); rw('publications.ts',pubs); rw('expert.ts',expert); rw('article.ts',article)

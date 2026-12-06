@@ -23,8 +23,10 @@ export const portrait = (e: { slug?: string; name?: string; photo_url?: string |
 export const avatar = (e: { slug?: string; name?: string; photo_url?: string | null }) =>
   e.photo_url ? IMG(e.photo_url, e.name) : AVATARS[hash(e.slug || e.name || 'x') % AVATARS.length];
 
-export const authorLinks = (list: { slug: string; name: string }[] = [], style = 'color:inherit') =>
-  list.map((a) => `<a href="/experts/${esc(a.slug)}" style="${style}">${esc(a.name)}</a>`).join(', ');
+// Bylines on article cards are plain text: the whole block links to the article (see tools/post.py).
+// Author profile links appear on the article page itself.
+export const authorLinks = (list: { slug: string; name: string }[] = []) =>
+  list.map((a) => esc(a.name)).join(', ');
 
 export const muxThumb = (id: string, w = 720, h = 1280) =>
   `https://image.mux.com/${id}/thumbnail.jpg?width=${w}&height=${h}&fit_mode=smartcrop`;

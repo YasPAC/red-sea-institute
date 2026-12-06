@@ -110,3 +110,5 @@ The generator lives in `tools/` (Python) and writes `lib/design/**` and `app/des
 Do not hand-edit generated files in `lib/design/pages`; change the data in Supabase, or re-run the generator
 against an updated design export. When the database is empty the pages show the design's own sample content.
 Page behaviour (forms, video playback, share, filters) is in `components/Enhance.tsx`.
+
+After running `tools/step*.py`, run `python3 tools/post.py` (it makes article bylines and dates link to the article, not the author).
