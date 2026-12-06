@@ -29,6 +29,28 @@ pages['register']=reg_t
 # ---- static research / about pages
 for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),('MaritimeSecurity','maritime-security'),('Geoeconomics','geoeconomics'),('Climate','climate-resilience'),('WhoWeAre','about'),('MissionVision','mission-vision'),('CoreValues','core-values')]:
     pages[k]=chrome(body(f))
+    if k=='research':
+        h=pages[k]
+        h=sub(h,r'(<h1[^>]*>Research</h1><p style="[^"]*">).*?(</p></div></section>)',lambda m:m.group(1)+"Independent research and policy analysis on the Red Sea's geopolitical, security and economic dynamics."+m.group(2))
+        assert "Independent research and policy analysis" in h
+        CAP="font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif"
+        P1="The Red Sea Institute's work centres on the political, security and economic forces shaping the Red Sea and its surrounding region. We examine how states pursue their interests, how regional and international powers interact, and how competition, cooperation and strategic change affect the region's political and economic relationships."
+        P2="Our agenda brings together four connected areas of inquiry: geopolitical competition and regional order; maritime security; geoeconomics and strategic connectivity; and climate, resources and strategic resilience. Across these areas, we focus on the policies and decisions of regional actors, the involvement of external powers, and the institutions and relationships that shape the region's strategic environment."
+        AREAS=[('Geopolitics','Geopolitical Competition and Regional Order',"Examining the strategies, relationships and rivalries of regional and international powers, and their implications for political alignments and the regional order."),
+        ('MaritimeSecurity','Maritime Security',"Examining threats to navigation, naval activity and maritime security cooperation, as well as the arrangements governing security across the Red Sea and adjoining waters."),
+        ('Geoeconomics','Geoeconomics and Strategic Connectivity',"Examining the strategic significance of ports, infrastructure, investment, trade routes and economic relationships, and their role in shaping regional influence and connectivity."),
+        ('Climate','Climate, Resources and Strategic Resilience',"Examining the implications of climate change, resource pressures and environmental challenges for regional stability, security, economic relationships and strategic infrastructure.")]
+        A1="RSI approaches the region through its political and strategic relationships, while recognising the agency and interests of the states and societies that shape them. Our work connects developments within the Red Sea region to wider international dynamics, assessing their implications for regional actors and external partners."
+        A2="We aim to produce independent analysis that goes beyond describing events to examine the interests, calculations and consequences behind them. Our work is intended to inform policy debate and contribute to a deeper understanding of the forces shaping the region."
+        cards=''.join('<a href="%s.dc.html" style="flex:1 1 300px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;border:1.25px solid #0B2D4B;border-radius:5px;padding:32px 32px 28px;background:#fff"><div><p style="margin:0 0 16px;font-family:Montserrat,Helvetica,sans-serif;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#D45A1F">%02d</p><p style="margin:0 0 16px;font-size:clamp(24px,2.2vw,30px);line-height:1.15;font-weight:600;color:#0B2D4B">%s</p><p style="margin:0;%s;font-size:17px;line-height:1.65;color:#4A5A6A">%s</p></div><span style="align-self:flex-start;font-size:15px;font-weight:600;color:#0B2D4B;border-bottom:2px solid #D45A1F;padding-bottom:3px">Explore this area →</span></a>'%(f_,i+1,t,CAP,d) for i,(f_,t,d) in enumerate(AREAS))
+        H2='<h2 style="margin:%s;font-size:clamp(26px,2.6vw,36px);line-height:1.15;font-weight:600;color:#0B2D4B">%s</h2>'
+        PP='<p style="margin:0 0 24px;%s;font-size:19px;line-height:1.75;color:#1B2B3A">%%s</p>'%CAP
+        main=('<div style="flex:1 1 620px;min-width:0"><p style="margin:0 0 32px;padding-left:28px;border-left:4px solid #D45A1F;%s;font-size:clamp(21px,2vw,27px);line-height:1.55;color:#0B2D4B">%s</p>'%(CAP,P1)
+              +PP%P2.replace('%','%%')+'<div style="height:24px"></div>'+H2%('0 0 28px','Research Areas')+'<div style="display:flex;flex-wrap:wrap;gap:24px">'+cards+'</div>'
+              +H2%('72px 0 28px','Our Approach')+PP%A1+PP%A2+'</div>')
+        a=h.index('<div style="flex:1 1 620px;min-width:0">'); b_=h.index('</div></div></div></section>',a)
+        h=h[:a]+main+h[b_+6:]
+        pages[k]=h
 out="import { Header, Footer } from '../shared';\nimport { esc, eventWhen } from '../runtime';\n\n"
 for k,v in pages.items():
     fn=re.sub(r'[^a-z]','_',k)
