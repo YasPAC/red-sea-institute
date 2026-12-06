@@ -1,4 +1,5 @@
 'use client';
+import { NoDoubleBlank } from '@/lib/noBlank';
 import { applyBlock } from '@/lib/editorActions';
 import SelectionMenu from './SelectionMenu';
 import { GrammarCheck, type GramPick } from '@/lib/grammar/extension';
@@ -54,8 +55,8 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
   const editor = useEditor({
     extensions: shared
       ? [StarterKit.configure({ history: false, heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image,
-         Collaboration.configure({ document: shared.doc }), CollaborationCursor.configure({ provider: shared.provider, user: collab!.user }), GrammarCheck.configure({ onPick: setPick })]
-      : [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image, GrammarCheck.configure({ onPick: setPick })],
+         Collaboration.configure({ document: shared.doc }), CollaborationCursor.configure({ provider: shared.provider, user: collab!.user }), GrammarCheck.configure({ onPick: setPick }), NoDoubleBlank]
+      : [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image, GrammarCheck.configure({ onPick: setPick }), NoDoubleBlank],
     ...(shared ? {} : { content: initial }),
     editable: !readOnly,
     immediatelyRender: false,

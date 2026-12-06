@@ -61,3 +61,6 @@ footer a:hover{color:#fff}
 .biobody a{color:#2F6F8F;text-decoration:underline}
 .artbody>:first-child{margin-top:0}
 .artbody h2+h2,.artbody h2+h3,.artbody h3+h2{margin-top:14px}
+.artbody h2,.artbody h3,.artbody h2+h2,.artbody h2+h3,.artbody h3+h2{margin-top:13px;margin-bottom:13px}
+.artbody>:has(+ h2),.artbody>:has(+ h3){margin-bottom:0}
+.artbody>:first-child{margin-top:0}

@@ -13,6 +13,7 @@ import { SupabaseProvider, b64, unb64, type CollabStatus } from '@/lib/collab/pr
 import { docExtensions } from '@/lib/docs/extensions';
 import { GrammarCheck, type GramPick } from '@/lib/grammar/extension';
 import { GrammarMenu, GrammarToggle } from '@/components/admin/GrammarMenu';
+import { NoDoubleBlank } from '@/lib/noBlank';
 import { applyBlock } from '@/lib/editorActions';
 import SelectionMenu from '@/components/admin/SelectionMenu';
 import { documentToArticle } from '@/app/admin/doc-actions';
@@ -120,7 +121,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
 
   const [gpick, setGpick] = useState<GramPick | null>(null);
   const editor = useEditor({
-    extensions: [...docExtensions(), Collaboration.configure({ document: shared.ydoc }), CollaborationCursor.configure({ provider: shared.provider, user: { name: me.name, color: me.color } }), GrammarCheck.configure({ onPick: setGpick })],
+    extensions: [...docExtensions(), Collaboration.configure({ document: shared.ydoc }), CollaborationCursor.configure({ provider: shared.provider, user: { name: me.name, color: me.color } }), GrammarCheck.configure({ onPick: setGpick }), NoDoubleBlank],
     editable: !readOnly,
     immediatelyRender: false,
     editorProps: {
@@ -352,6 +353,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         <a className="dw-back" href="/admin/documents" aria-label="Back to Word Documents">← Word Documents</a>
         <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Word Document title" />
         <div className="dw-right">
+          <GrammarToggle editor={editor} className="dw-gram" />
           <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
           {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
           {!readOnly && (
@@ -372,11 +374,10 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         <button type="button" className="dw-bubble" style={{ top: bubble.top, left: bubble.left }}
           onMouseDown={(e) => e.preventDefault()} onClick={() => { startComment(); setBubble(null); }}>＋ Comment</button>)}
       <div className="dw-body">
-        <main className="dw-canvas">
+        <div className="dw-canvas">
         <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
           <TB off={readOnly} label="Undo" run={() => editor.chain().focus().undo().run()}>↶</TB>
           <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
-          <GrammarToggle editor={editor} className="dw-gram" />
           <span className="sep" />
           <select className="dw-style" aria-label="Text style" disabled={readOnly}
             value={editor.isActive('heading', { level: 1 }) ? '1' : editor.isActive('heading', { level: 2 }) ? '2' : 'p'}
@@ -399,7 +400,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         {msg && <div className="dw-hint err">{msg}</div>}
         <div className="dw-page"><EditorContent editor={editor} /></div>
         <GrammarMenu editor={editor} pick={gpick} onClose={() => setGpick(null)} />
-        {!readOnly && <SelectionMenu editor={editor} onLink={link} extra={[{ label: 'Comment', run: startComment }]} />}</main>
+        {!readOnly && <SelectionMenu editor={editor} onLink={link} extra={[{ label: 'Comment', run: startComment }]} />}</div>
 
         <div className="dw-sidecol"><div className="dw-side">
           <div className="dw-tabs" role="tablist">
