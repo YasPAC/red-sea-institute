@@ -5,7 +5,7 @@ export const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 export const TOPICS = ['Maritime Security','Trade and Shipping','Energy and Resources','Regional Politics','Climate and Environment','Migration and Humanitarian Response','Global Order','Multilateralism','Global Security','Food Security','Counter-Terrorism and Extremism','Diplomacy and Mediation','Technology and Cyber','Sanctions and Governance','Ports and Infrastructure'];
 export const REGIONS = ['Horn of Africa','Arabian Peninsula','Egypt and the Levant','Gulf States','Europe and Asia','North Africa','West Africa','Sahel','Middle East','Indian Ocean','East Africa','South Asia','East Asia'];
 export const ARTICLE_TYPES = ['Policy brief','Report','Working paper','Commentary','Explainer','Data','Podcast','Analysis'];
-export const ROLE_GROUPS = ['Senior Fellows','Program Directors','Nonresident Fellows','Visiting Fellows','Research Fellows'];
+export const ROLE_GROUPS = ['Program Directors','Senior Fellows','Fellows','Associate Fellows','Non-Resident Fellows','Visiting Fellows','Research Fellows'];
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);

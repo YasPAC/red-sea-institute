@@ -49,3 +49,12 @@ def more_experts(t):
         t=t.replace(o,o+"${(d.%s || []).map((v: string) => `%s`).join('')}"%(key,tpl),1)
     return t
 rw('publications.ts',more_pubs); rw('experts.ts',more_experts)
+
+# expert groups: Non-Resident spelling, plus Fellows and Associate Fellows
+def roles(t):
+    t=t.replace('Nonresident Fellows','Non-Resident Fellows')
+    if '>Associate Fellows<' in t: return t
+    o='<option value="Senior Fellows"${d.f.role === \'Senior Fellows\' ? \' selected\' : \'\'}>Senior Fellows</option>'
+    add=''.join('<option value="%s"${d.f.role === \'%s\' ? \' selected\' : \'\'}>%s</option>'%(v,v,v) for v in ('Fellows','Associate Fellows'))
+    return t.replace(o,o+add,1)
+rw('experts.ts',roles)
