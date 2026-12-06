@@ -183,6 +183,12 @@ export async function toggleHandled(fd: FormData) {
   revalidatePath('/admin/messages');
 }
 
+export async function deleteMessage(fd: FormData) {
+  const { sb } = await staff();
+  await sb.from('contact_messages').delete().eq('id', s(fd, 'id'));
+  revalidatePath('/admin/messages');
+}
+
 // ───────── team ─────────
 export async function setRole(fd: FormData) {
   const { sb } = await staff();

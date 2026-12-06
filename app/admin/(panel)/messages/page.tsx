@@ -1,5 +1,6 @@
 import { supabaseServer } from '@/lib/supabase/server';
-import { toggleHandled } from '../../actions';
+import { toggleHandled, deleteMessage } from '../../actions';
+import ConfirmButton from '@/components/admin/Confirm';
 
 export const metadata = { title: 'Messages' };
 export default async function Messages() {
@@ -11,7 +12,9 @@ export default async function Messages() {
         <span className="meta">{new Date(m.created_at).toLocaleString('en-GB')}</span></div>
       <div className="tag" style={{ margin: '8px 0' }}>{m.subject}</div>
       <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{m.message}</p>
-      <form action={toggleHandled} style={{ marginTop: 12 }}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="handled" value={String(!m.handled)} />
-        <button className="btn ghost sm">{m.handled ? 'Mark as Not Handled' : 'Mark as Handled'}</button></form></div>))}
+      <div style={{ display: 'flex', gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
+        <form action={toggleHandled}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="handled" value={String(!m.handled)} />
+          <button className="btn ghost sm">{m.handled ? 'Mark as Not Handled' : 'Mark as Handled'}</button></form>
+        <form action={deleteMessage}><input type="hidden" name="id" value={m.id} /><ConfirmButton message="Delete this message permanently?">Delete</ConfirmButton></form></div></div>))}
     {!data?.length && <p className="muted">No messages yet.</p>}</>);
 }
