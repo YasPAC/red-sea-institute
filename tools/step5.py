@@ -13,7 +13,9 @@ def programme(h,banner,paras,rows):
     h=sub(h,r'(<h1[^>]*>[^<]*</h1><p style="[^"]*">).*?(</p></div></section>)',lambda m:m.group(1)+banner+m.group(2))
     assert banner in h
     m=re.search(r'<p style="margin:0 0 56px;padding-left:28px;border-left:4px solid #D45A1F;[^>]*>.*?</p>',h,re.S)
-    lede=re.sub(r'>[^<]*</p>$','>'+paras[0]+'</p>',m.group(0)).replace('margin:0 0 56px','margin:0 0 32px')
+    first,rest=paras[0].split('. ',1); first+='.'
+    paras=[first,rest]+list(paras[1:])
+    lede=re.sub(r'>[^<]*</p>$','>'+first+'</p>',m.group(0)).replace('margin:0 0 56px','margin:0 0 32px')
     body=''.join('<p style="margin:0 0 24px;%s;font-size:19px;line-height:1.75;color:#1B2B3A">%s</p>'%(CAP,p) for p in paras[1:])+'<div style="height:8px"></div>'
     h=h[:m.start()]+lede+body+h[m.end():]
     a=h.index('<div style="border-bottom:1.25px solid #0B2D4B">'); e=h.index('</div></div></div></section>',a)
@@ -68,8 +70,8 @@ for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),(
         cards=''.join('<a href="%s.dc.html" style="flex:1 1 300px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;border:1.25px solid #0B2D4B;border-radius:5px;padding:32px 32px 28px;background:#fff"><div><p style="margin:0 0 16px;font-family:Montserrat,Helvetica,sans-serif;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#D45A1F">%02d</p><p style="margin:0 0 16px;font-size:clamp(24px,2.2vw,30px);line-height:1.15;font-weight:600;color:#0B2D4B">%s</p><p style="margin:0;%s;font-size:17px;line-height:1.65;color:#4A5A6A">%s</p></div><span style="align-self:flex-start;font-size:15px;font-weight:600;color:#0B2D4B;border-bottom:2px solid #D45A1F;padding-bottom:3px">Explore this area →</span></a>'%(f_,i+1,t,CAP,d) for i,(f_,t,d) in enumerate(AREAS))
         H2='<h2 style="margin:%s;font-size:clamp(26px,2.6vw,36px);line-height:1.15;font-weight:600;color:#0B2D4B">%s</h2>'
         PP='<p style="margin:0 0 24px;%s;font-size:19px;line-height:1.75;color:#1B2B3A">%%s</p>'%CAP
-        main=('<div style="flex:1 1 620px;min-width:0"><p style="margin:0 0 32px;padding-left:28px;border-left:4px solid #D45A1F;%s;font-size:clamp(21px,2vw,27px);line-height:1.55;color:#0B2D4B">%s</p>'%(CAP,P1)
-              +PP%P2.replace('%','%%')+'<div style="height:24px"></div>'+H2%('0 0 28px','Research Areas')+'<div style="display:flex;flex-wrap:wrap;gap:24px">'+cards+'</div>'
+        main=('<div style="flex:1 1 620px;min-width:0"><p style="margin:0 0 32px;padding-left:28px;border-left:4px solid #D45A1F;%s;font-size:clamp(21px,2vw,27px);line-height:1.55;color:#0B2D4B">%s</p>'%(CAP,P1.split('. ',1)[0]+'.')
+              +PP%P1.split('. ',1)[1].replace('%','%%')+PP%P2.replace('%','%%')+'<div style="height:24px"></div>'+H2%('0 0 28px','Research Areas')+'<div style="display:flex;flex-wrap:wrap;gap:24px">'+cards+'</div>'
               +H2%('72px 0 28px','Our Approach')+PP%A1+PP%A2+'</div>')
         a=h.index('<div style="flex:1 1 620px;min-width:0">'); b_=h.index('</div></div></div></section>',a)
         h=h[:a]+main+h[b_+6:]
