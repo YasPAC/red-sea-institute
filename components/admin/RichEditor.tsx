@@ -3,18 +3,54 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
-import { useRef, useState } from 'react';
+import Collaboration from '@tiptap/extension-collaboration';
+import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
+import * as Y from 'yjs';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
+import { SupabaseProvider, unb64, type CollabStatus } from '@/lib/collab/provider';
 
-export default function RichEditor({ name, initial = '' }: { name: string; initial?: string }) {
+export type CollabConfig = { articleId: string; state: string; user: { name: string; color: string } };
+
+export default function RichEditor({ name, initial = '', readOnly = false, collab }: { name: string; initial?: string; readOnly?: boolean; collab?: CollabConfig }) {
   const [html, setHtml] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<CollabStatus>('connecting');
+  const [peers, setPeers] = useState<string[]>([]);
   const file = useRef<HTMLInputElement>(null);
+
+  // live co-editing: one shared document per article
+  const shared = useMemo(() => {
+    if (!collab || readOnly) return null;
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, unb64(collab.state));
+    const provider = new SupabaseProvider(doc, collab.articleId);
+    provider.awareness.setLocalStateField('user', collab.user);
+    return { doc, provider };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!shared) return;
+    const { provider } = shared;
+    provider.onStatus = setStatus;
+    const upd = () => setPeers([...new Set([...provider.awareness.getStates().entries()].filter(([id]) => id !== provider.doc.clientID).map(([, st]: any) => st.user?.name).filter(Boolean))] as string[]);
+    provider.awareness.on('change', upd);
+    provider.connect();
+    const leave = () => { provider.destroy(); };
+    window.addEventListener('beforeunload', leave);
+    return () => { window.removeEventListener('beforeunload', leave); provider.awareness.off('change', upd); provider.destroy(); };
+  }, [shared]);
+
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image],
-    content: initial,
+    extensions: shared
+      ? [StarterKit.configure({ history: false, heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image,
+         Collaboration.configure({ document: shared.doc }), CollaborationCursor.configure({ provider: shared.provider, user: collab!.user })]
+      : [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image],
+    ...(shared ? {} : { content: initial }),
+    editable: !readOnly,
     immediatelyRender: false,
     editorProps: { attributes: { class: 'tiptap' } },
+    onCreate: ({ editor }) => setHtml(editor.getHTML()),
     onUpdate: ({ editor }) => setHtml(editor.getHTML()),
   });
   if (!editor) return <div className="tiptap" />;
@@ -43,7 +79,14 @@ export default function RichEditor({ name, initial = '' }: { name: string; initi
 
   return (
     <div>
-      <div className="toolbar" role="toolbar" aria-label="Formatting">
+      {shared && (
+        <div className="collab-bar">
+          <span className={`dot ${status}`} />
+          <b>{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting…' : 'Offline, changes are kept and will sync'}</b>
+          <span>{peers.length ? `${peers.join(', ')} ${peers.length === 1 ? 'is' : 'are'} editing with you` : 'Only you are editing right now'}</span>
+        </div>
+      )}
+      {!readOnly && <div className="toolbar" role="toolbar" aria-label="Formatting">
         <B label="Heading" on={editor.isActive('heading', { level: 2 })} run={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>Heading</B>
         <B label="Subheading" on={editor.isActive('heading', { level: 3 })} run={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>Subheading</B>
         <B label="Bold" on={editor.isActive('bold')} run={() => editor.chain().focus().toggleBold().run()}><b>B</b></B>
@@ -56,7 +99,7 @@ export default function RichEditor({ name, initial = '' }: { name: string; initi
         <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
         <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
-      </div>
+      </div>}
       <EditorContent editor={editor} />
       <input type="hidden" name={name} value={html} />
     </div>

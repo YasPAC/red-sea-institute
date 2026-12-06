@@ -1,5 +1,5 @@
 import { saveArticle, deleteArticle } from '@/app/admin/actions';
-import RichEditor from './RichEditor';
+import RichEditor, { type CollabConfig } from './RichEditor';
 import FileField from './FileField';
 import DateTimeField from './DateTimeField';
 import ConfirmButton from './Confirm';
@@ -7,13 +7,18 @@ import { ARTICLE_TYPES, REGIONS, TOPICS } from '@/lib/util';
 import { PROGRAMMES } from '@/lib/programmes';
 import type { Article } from '@/lib/types';
 
-export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partial<Article> & { id?: string }; experts: { id: string; name: string }[]; authorIds?: string[] }) {
+export default function ArticleForm({ a, experts, authorIds = [], isEditor = true, readOnly = false, collab }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig }) {
   const Check = ({ name, vals, sel }: { name: string; vals: string[]; sel: string[] }) => (
     <div className="checks">{vals.map((v) => <label key={v}><input type="checkbox" name={name} value={v} defaultChecked={sel.includes(v)} />{v}</label>)}</div>);
   return (
     <>
+    {a?.status === 'changes_requested' && a.review_note && (
+      <div className="review-banner warn"><h3>Changes Requested</h3><p style={{ whiteSpace: 'pre-wrap' }}>{a.review_note}</p></div>)}
+    {a?.status === 'in_review' && (
+      <div className="review-banner"><h3>In Review</h3><p>{isEditor ? 'This article is waiting for your decision. Use Approve and Publish or Send Back at the bottom.' : 'Your editor is reviewing this article. You will see their decision here.'}</p></div>)}
     <form action={saveArticle} className="form">
       {a?.id && <input type="hidden" name="id" value={a.id} />}
+      <fieldset disabled={readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 18 }}>
       <div className="panel form">
         <div><label htmlFor="title">Title</label><input id="title" name="title" className="field" defaultValue={a?.title} required style={{ fontSize: 22 }} /></div>
         <div><label htmlFor="summary">Short Summary (shown in lists and on the home page)</label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
@@ -38,7 +43,7 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
         <FileField name="hero_image_url" label="Main Image" initial={a?.hero_image_url} folder="articles" />
         <div><label htmlFor="hero_caption">Image Caption and Credit</label><input id="hero_caption" name="hero_caption" className="field" defaultValue={a?.hero_caption ?? ''} /></div>
         <div><label htmlFor="key_takeaways">Key Takeaways (one per line, optional)</label><textarea id="key_takeaways" name="key_takeaways" className="field" rows={4} defaultValue={a?.key_takeaways?.join('\n')} /></div>
-        <div><label>Article Text</label><RichEditor name="body_html" initial={a?.body_html ?? ''} /></div>
+        <div><label>Article Text</label><RichEditor name="body_html" initial={a?.body_html ?? ''} readOnly={readOnly} collab={collab} /></div>
         <FileField name="pdf_url" label="PDF Download (optional)" initial={a?.pdf_url} accept="application/pdf" folder="pdf" />
       </div>
 
@@ -47,23 +52,46 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
         <div><label>Regions</label><Check name="regions" vals={REGIONS} sel={a?.regions ?? []} /></div>
       </div>
 
+      {isEditor ? (
       <div className="panel form">
         <h2 style={{ fontSize: 20 }}>Publishing</h2>
         <div className="two">
           <div><label htmlFor="status">Status</label>
             <select id="status" name="status" className="field" defaultValue={a?.status ?? 'draft'}>
-              <option value="draft">Draft (not on the website)</option><option value="published">Published (live now)</option><option value="scheduled">Scheduled (goes live at the date below)</option></select></div>
+              <option value="draft">Draft (not on the website)</option><option value="published">Published (live now)</option><option value="scheduled">Scheduled (goes live at the date below)</option>
+              {a?.status === 'in_review' && <option value="in_review">In Review (waiting for approval)</option>}
+              {a?.status === 'changes_requested' && <option value="changes_requested">Changes Requested (with the author)</option>}</select></div>
           <DateTimeField name="published_at" label="Publication date and time (your local time)" initial={a?.published_at} />
         </div>
         <label className="feature-box"><input type="checkbox" name="featured" defaultChecked={a?.featured} /><span>Feature this on the home page <em>(replaces the current featured article)</em></span></label>
+        {a?.status === 'in_review' && (
+          <div><label htmlFor="review_note">Note to the Author (needed only if you send it back)</label><textarea id="review_note" name="review_note" className="field" rows={3} placeholder="What should be changed?" /></div>)}
       </div>
+      ) : (
+      <div className="panel form">
+        <h2 style={{ fontSize: 20 }}>Publishing</h2>
+        <p className="muted">Your editor reviews every article before it goes on the website. Save a draft as often as you like, and press Submit for Review when it is ready.</p>
+      </div>
+      )}
+      </fieldset>
 
       <div className="sticky-save">
-        <button className="btn">Save</button>
+        {isEditor && a?.status === 'in_review' ? (<>
+          <button className="btn orange" name="intent" value="approve">Approve and Publish</button>
+          <button className="btn ghost" name="intent" value="sendback">Send Back</button>
+          <button className="btn ghost" name="intent" value="save">Save</button>
+        </>) : isEditor ? (
+          <button className="btn" name="intent" value="save">Save</button>
+        ) : readOnly ? (
+          <span className="muted">This article is with your editor for review.</span>
+        ) : (<>
+          <button className="btn ghost" name="intent" value="save">Save Draft</button>
+          <button className="btn orange" name="intent" value="submit">Submit for Review</button>
+        </>)}
         {a?.id && a.status === 'published' && <a className="btn ghost" href={`/publications/${a.slug}`} target="_blank">View on website ↗</a>}
       </div>
     </form>
-      {a?.id && <form action={deleteArticle} style={{ marginTop: 30 }}><input type="hidden" name="id" value={a.id} /><ConfirmButton message="Delete this article permanently?">Delete Article</ConfirmButton></form>}
+      {a?.id && !readOnly && <form action={deleteArticle} style={{ marginTop: 30 }}><input type="hidden" name="id" value={a.id} /><ConfirmButton message="Delete this article permanently?">Delete Article</ConfirmButton></form>}
     </>
   );
 }

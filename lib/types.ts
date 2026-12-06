@@ -9,7 +9,7 @@ export type Article = {
   id: string; slug: string; title: string; summary: string | null; type: string; section: string | null; programme: string | null;
   topics: string[]; regions: string[]; body_html: string; key_takeaways: string[];
   hero_image_url: string | null; hero_caption: string | null; pdf_url: string | null;
-  featured: boolean; status: 'draft' | 'scheduled' | 'published'; published_at: string | null;
+  featured: boolean; status: 'draft' | 'in_review' | 'changes_requested' | 'scheduled' | 'published'; published_at: string | null;
   authors?: Expert[];
 };
 export type EventRow = {

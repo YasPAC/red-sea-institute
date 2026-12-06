@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
 import { slugify, cleanHtml } from '@/lib/util';
 import { mux, muxConfigured } from '@/lib/mux';
+import { getMe } from '@/lib/roles';
+import { supabaseAdmin } from '@/lib/supabase/server';
 
 async function staff() {
   const sb = await supabaseServer();
@@ -48,23 +50,48 @@ export async function changePassword(fd: FormData) {
 
 // ───────── articles ─────────
 export async function saveArticle(fd: FormData) {
-  const { sb, user } = await staff();
+  const { sb, user, isEditor } = await getMe();
   const id = s(fd, 'id');
   const base = id ? `/admin/articles/${id}` : '/admin/articles/new';
   const title = s(fd, 'title');
   if (!title) back(base, 'Please add a title.');
-  const status = s(fd, 'status') as 'draft' | 'scheduled' | 'published';
-  let published_at: string | null = s(fd, 'published_at') || null;
-  if (status === 'published' && !published_at) published_at = new Date().toISOString();
-  if (status === 'scheduled' && (!published_at || new Date(published_at) <= new Date())) back(base, 'Pick a future date and time to schedule this article.');
+  const intent = s(fd, 'intent') || 'save';
 
-  const row = {
+  let current: { status: string; created_by: string | null } | null = null;
+  if (id) { const { data } = await sb.from('articles').select('status,created_by').eq('id', id).maybeSingle(); current = data; }
+
+  let status: string; let published_at: string | null = s(fd, 'published_at') || null; let featured = fd.get('featured') === 'on';
+  let review_note: string | null | undefined; let submitted_at: string | null | undefined;
+  if (!isEditor) {
+    // contributors can only keep a draft or submit it for review
+    if (current && !['draft', 'changes_requested'].includes(current.status)) back(base, 'This article is with the editor and cannot be changed right now.');
+    status = intent === 'submit' ? 'in_review' : current?.status === 'changes_requested' ? 'changes_requested' : 'draft';
+    published_at = null; featured = false;
+    if (status === 'in_review') { submitted_at = new Date().toISOString(); review_note = null; }
+  } else if (intent === 'approve') {
+    status = published_at && new Date(published_at) > new Date() ? 'scheduled' : 'published';
+    if (status === 'published') published_at = published_at && new Date(published_at) <= new Date() ? published_at : new Date().toISOString();
+    review_note = null;
+  } else if (intent === 'sendback') {
+    review_note = s(fd, 'review_note');
+    if (!review_note) back(base, 'Please write a short note so the author knows what to change.');
+    status = 'changes_requested';
+  } else {
+    status = s(fd, 'status') || 'draft';
+    if (!['draft', 'in_review', 'changes_requested', 'scheduled', 'published'].includes(status)) status = 'draft';
+    if (status === 'published' && !published_at) published_at = new Date().toISOString();
+    if (status === 'scheduled' && (!published_at || new Date(published_at) <= new Date())) back(base, 'Pick a future date and time to schedule this article.');
+  }
+
+  const row: Record<string, unknown> = {
     title, slug: slugify(s(fd, 'slug') || title), summary: s(fd, 'summary') || null, type: s(fd, 'type') || 'Commentary',
     section: s(fd, 'section') || null, programme: s(fd, 'programme') || null, topics: tags(fd, 'topics'), regions: tags(fd, 'regions'),
     body_html: cleanHtml(s(fd, 'body_html')), key_takeaways: lines(fd, 'key_takeaways'),
     hero_image_url: s(fd, 'hero_image_url') || null, hero_caption: s(fd, 'hero_caption') || null, pdf_url: s(fd, 'pdf_url') || null,
-    featured: fd.get('featured') === 'on', status, published_at,
+    featured, status, published_at,
   };
+  if (review_note !== undefined) row.review_note = review_note;
+  if (submitted_at !== undefined) row.submitted_at = submitted_at;
   let articleId = id;
   if (id) {
     const { error } = await sb.from('articles').update(row).eq('id', id);
@@ -74,12 +101,29 @@ export async function saveArticle(fd: FormData) {
     if (error) back(base, error.message.includes('duplicate') ? 'That web address (slug) is already used by another article.' : error.message);
     articleId = data!.id;
   }
-  if (row.featured) await sb.from('articles').update({ featured: false }).neq('id', articleId);
+  if (featured && isEditor) await sb.from('articles').update({ featured: false }).neq('id', articleId);
   await sb.from('article_authors').delete().eq('article_id', articleId);
   const authors = [...new Set(list(fd, 'authors'))];
   if (authors.length) await sb.from('article_authors').insert(authors.map((expert_id, position) => ({ article_id: articleId, expert_id, position })));
   refresh();
-  back(`/admin/articles/${articleId}`, status === 'published' ? 'Saved and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.' : 'Draft saved.', 'saved');
+  const msg = status === 'published' ? 'Saved and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.'
+    : status === 'in_review' ? 'Submitted. The editor has been notified and will review it.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
+  if (!isEditor && status === 'in_review') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
+  if (intent === 'sendback') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
+  back(`/admin/articles/${articleId}`, msg, 'saved');
+}
+
+export async function addCollaborator(fd: FormData) {
+  const { sb, user } = await getMe();
+  const article_id = s(fd, 'article_id'); const user_id = s(fd, 'user_id');
+  if (user_id) await sb.from('article_collaborators').upsert({ article_id, user_id, added_by: user.id });
+  revalidatePath(`/admin/articles/${article_id}`);
+}
+export async function removeCollaborator(fd: FormData) {
+  const { sb } = await getMe();
+  const article_id = s(fd, 'article_id');
+  await sb.from('article_collaborators').delete().eq('article_id', article_id).eq('user_id', s(fd, 'user_id'));
+  revalidatePath(`/admin/articles/${article_id}`);
 }
 export async function deleteArticle(fd: FormData) {
   const { sb } = await staff();
@@ -196,7 +240,33 @@ export async function deleteMessage(fd: FormData) {
 
 // ───────── team ─────────
 export async function setRole(fd: FormData) {
-  const { sb } = await staff();
-  await sb.from('profiles').update({ role: s(fd, 'role') === 'admin' ? 'admin' : 'editor' }).eq('id', s(fd, 'id'));
+  const { sb, role } = await getMe();
+  if (role !== 'admin') back('/admin/team', 'Only an admin can change roles.');
+  const r = s(fd, 'role');
+  await sb.from('profiles').update({ role: r === 'admin' ? 'admin' : r === 'editor' ? 'editor' : 'contributor' }).eq('id', s(fd, 'id'));
   revalidatePath('/admin/team');
+}
+export async function createAccount(fd: FormData) {
+  const { role } = await getMe();
+  if (role === 'contributor') back('/admin/team', 'You do not have permission to add people.');
+  const email = s(fd, 'email').toLowerCase(); const password = s(fd, 'password'); const name = s(fd, 'full_name');
+  let newRole = s(fd, 'role');
+  if (role === 'editor') newRole = 'contributor';
+  if (!['admin', 'editor', 'contributor'].includes(newRole)) newRole = 'contributor';
+  if (!/^\S+@\S+\.\S+$/.test(email)) back('/admin/team', 'Please enter a valid email address.');
+  if (password.length < 10) back('/admin/team', 'The temporary password needs at least 10 characters.');
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) back('/admin/team', 'The service key is missing in the website settings.');
+  const adm = supabaseAdmin();
+  const { data, error } = await adm.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: name } });
+  if (error || !data.user) back('/admin/team', error?.message.includes('already') ? 'That email already has an account.' : error?.message ?? 'Could not create the account.');
+  await adm.from('profiles').update({ role: newRole, full_name: name || null }).eq('id', data!.user!.id);
+  back('/admin/team', `Account created for ${email}. Send them the address of this admin and their temporary password, and ask them to change it under My Account.`, 'saved');
+}
+export async function deleteAccount(fd: FormData) {
+  const { user, role } = await getMe();
+  const id = s(fd, 'id');
+  if (role !== 'admin') back('/admin/team', 'Only an admin can remove accounts.');
+  if (id === user.id) back('/admin/team', 'You cannot remove your own account.');
+  await supabaseAdmin().auth.admin.deleteUser(id);
+  back('/admin/team', 'Account removed.', 'saved');
 }

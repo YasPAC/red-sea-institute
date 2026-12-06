@@ -5,10 +5,12 @@ import { useEffect } from 'react';
 
 export type NavItem = { label: string; href: string; badge?: number };
 
-export default function AdminNav({ items }: { items: NavItem[] }) {
+export default function AdminNav({ items, contributor = false }: { items: NavItem[]; contributor?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   // After moving to another page, re-read the counts so the badges stay current.
+  // contributors only use articles, their dashboard and their account
+  useEffect(() => { if (contributor && !/^\/admin(\/(articles|account).*)?$/.test(path)) router.replace('/admin'); }, [contributor, path, router]);
   useEffect(() => { const t = setTimeout(() => router.refresh(), 400); return () => clearTimeout(t); }, [path, router]);
   return (
     <nav className="adm-nav">
