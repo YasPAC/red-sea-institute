@@ -60,8 +60,8 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
 
 
     <div className="cd-tiles">
-      <Tile v={reads30} l="Reads, Last 30 Days" h={`${fmt(sum('views_7d'))} in the last 7 days · vs the 30 days before`} c="#D45A1F" d={delta(reads30, readsPrev)} />
-      <Tile v={visits30} l="Website Visits, Last 30 Days" h={`${fmt(sum('views'))} reads in total · vs the 30 days before`} c="#2F6F8F" d={delta(visits30, visitsPrev)} />
+      <Tile v={reads30} l="Reads, Last 30 Days" h={`${fmt(sum('views_7d'))} in the last 7 days${delta(reads30, readsPrev) != null ? ', change vs the 30 days before' : ''}`} c="#D45A1F" d={delta(reads30, readsPrev)} />
+      <Tile v={visits30} l="Website Visits, Last 30 Days" h={`${fmt(sum('views'))} article reads all time${delta(visits30, visitsPrev) != null ? ', change vs the 30 days before' : ''}`} c="#2F6F8F" d={delta(visits30, visitsPrev)} />
       <Tile v={sum('shares')} l="Total Shares" h={sum('views') ? `${(sum('shares') / sum('views') * 100).toFixed(1)}% of readers shared` : undefined} c="#6B4E9B" />
       <Tile v={pub} l="Published Articles" c="#2A7A4B" />
     </div>
