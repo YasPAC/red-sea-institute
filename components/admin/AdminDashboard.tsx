@@ -67,11 +67,19 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     </div>
 
 
+    {(review > 0 || msgs > 0) && (<div className="cd-strip">
+      {review > 0 && (<div className="cd-strip-row">
+        <div><Link href="/admin/review" className="cd-strip-main"><b>{review}</b> {review === 1 ? 'article is' : 'articles are'} waiting for your review</Link>
+          {(waiting ?? []).slice(0, 3).map((a: any) => (<Link key={a.id} href={`/admin/articles/${a.id}`} className="cd-strip-sub">{a.title || 'Untitled'} <span>by {who(a.created_by)}{a.submitted_at ? ` · submitted ${fmtDate(a.submitted_at)}` : ''}</span></Link>))}</div>
+        <Link href="/admin/review" className="btn sm orange">Review</Link></div>)}
+      {msgs > 0 && (<div className="cd-strip-row"><Link href="/admin/messages" className="cd-strip-main"><b>{msgs}</b> unhandled {msgs === 1 ? 'message' : 'messages'} from the contact form</Link><Link href="/admin/messages" className="btn sm ghost">Open</Link></div>)}
+    </div>)}
+
     <Summary title="Last 7 Days" r={wk} />
     <Summary title="Last 30 Days" r={mo} />
 
 
-    <div className="cd-grid cd-grid2">
+    <div className="cd-grid cd-grid1">
       <div className="panel cd-chart">
         <div className="cd-head"><h2>Reads and Visits, Last 30 Days</h2><span className="cd-legend"><i style={{ background: '#2F6F8F' }} />Reads<i style={{ background: '#D45A1F' }} />Website visits</span></div>
         <svg viewBox={`0 0 ${W} ${H + 24}`} role="img" aria-label="Daily reads and website visits over the last 30 days" className="cd-svg">
@@ -82,13 +90,6 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
           {last.length > 0 && [0, Math.floor(last.length / 2), last.length - 1].map((i, k) => <text key={i} x={pad + i * bw + bw / 2} y={H + 18} fontSize="12" fill="#5b6770" textAnchor={k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}>{dayLabel(last[i].day)}</text>)}
         </svg>
         {!reads30 && !visits30 && <p className="muted" style={{ marginTop: 8 }}>Activity appears here as soon as visitors open the website.</p>}
-      </div>
-      <div className="panel cd-side cd-attn">
-        <div className="cd-head"><h2>Needs Your Attention</h2></div>
-        {(waiting ?? []).map((a: any) => (<Link key={a.id} href={`/admin/articles/${a.id}`} className="cd-item"><b>{a.title || 'Untitled'}</b><span>{who(a.created_by)} · {a.type}{a.submitted_at ? ` · ${fmtDate(a.submitted_at)}` : ''}</span></Link>))}
-        {review > (waiting?.length ?? 0) && <Link href="/admin/review" className="cd-more">+ {review - (waiting?.length ?? 0)} more waiting →</Link>}
-        {msgs > 0 && <Link href="/admin/messages" className="cd-item"><b>{msgs} unhandled {msgs === 1 ? 'message' : 'messages'}</b><span>From the contact form</span></Link>}
-        {!review && !msgs && <p className="muted">All clear. Nothing is waiting for you.</p>}
       </div>
     </div>
 

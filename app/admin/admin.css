@@ -620,3 +620,12 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .cd-tile .cd-num{font-size:38px}
 .cd-tile .cd-hint{margin-top:10px;font-size:13px}
 .cd-weekhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}.cd-weekhead h2{margin:0}
+
+/* attention strip */
+.cd-grid1{grid-template-columns:minmax(0,1fr)}
+.cd-strip{background:#fdf1ea;border-radius:16px;padding:6px 20px;margin:0 0 28px;box-shadow:0 0 0 1px #f0c9b3}
+.cd-strip-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0}
+.cd-strip-row+.cd-strip-row{border-top:1px solid #f0c9b3}
+.cd-strip-main{display:block;font-size:16px;color:var(--navy);font-weight:500}.cd-strip-main b{font-size:20px;color:#D45A1F;margin-right:4px}
+.cd-strip-sub{display:block;font-size:14px;color:var(--navy);margin-top:6px;padding-left:2px}.cd-strip-sub span{color:var(--muted)}
+.cd-strip-sub:hover,.cd-strip-main:hover{color:#2F6F8F}
