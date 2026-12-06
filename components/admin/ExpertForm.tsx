@@ -22,8 +22,8 @@ export default function ExpertForm({ e }: { e?: Partial<Expert> }) {
           <div><label>Biography</label><RichEditor name="bio_html" initial={e?.bio_html ?? ''} /></div>
         </div>
         <div className="panel form">
-          <div><h2 style={{ fontSize: 20 }}>Expertise</h2><Check name="expertise" vals={TOPICS} sel={e?.expertise ?? []} /></div>
-          <div style={{ marginTop: 8 }}><h2 style={{ fontSize: 20 }}>Regions</h2><Check name="regions" vals={REGIONS} sel={e?.regions ?? []} /></div>
+          <div><label>Expertise</label><Check name="expertise" vals={TOPICS} sel={e?.expertise ?? []} /></div>
+          <div><label>Regions</label><Check name="regions" vals={REGIONS} sel={e?.regions ?? []} /></div>
           <div><label htmlFor="languages">Languages (comma separated)</label><input id="languages" name="languages" className="field" defaultValue={e?.languages?.join(', ')} /></div>
           <div><label htmlFor="education">Education (one per line)</label><textarea id="education" name="education" className="field" rows={3} defaultValue={e?.education?.join('\n')} /></div>
         </div>

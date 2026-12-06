@@ -43,8 +43,8 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
       </div>
 
       <div className="panel form">
-        <div><h2 style={{ fontSize: 20 }}>Topics</h2><Check name="topics" vals={TOPICS} sel={a?.topics ?? []} /></div>
-        <div style={{ marginTop: 8 }}><h2 style={{ fontSize: 20 }}>Regions</h2><Check name="regions" vals={REGIONS} sel={a?.regions ?? []} /></div>
+        <div><label>Topics</label><Check name="topics" vals={TOPICS} sel={a?.topics ?? []} /></div>
+        <div><label>Regions</label><Check name="regions" vals={REGIONS} sel={a?.regions ?? []} /></div>
       </div>
 
       <div className="panel form">
