@@ -11,7 +11,7 @@ const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 export async function createDocument(fd: FormData) {
   const { sb, user } = await getMe();
   const title = s(fd, 'title');
-  if (!title) redirect('/admin/documents?error=' + encodeURIComponent('Please give the Word Document a name first.'));
+  if (!title) redirect('/admin/documents?error=' + encodeURIComponent('Please title your Word Document.'));
   const { data, error } = await sb.from('documents').insert({ title, owner_id: user.id }).select('id').single();
   if (error || !data) redirect('/admin/documents?error=' + encodeURIComponent(error?.message ?? 'Could not create the Word Document.'));
   await sb.from('document_states').insert({ document_id: data.id, state: htmlToDocState('<p></p>', docExtensions()) });
