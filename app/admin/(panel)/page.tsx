@@ -24,6 +24,7 @@ export default async function Dashboard() {
     <>
       <h1>Welcome</h1>
       <p className="muted">Everything you publish here appears on the website automatically.</p>
+      {review > 0 && (<Link href="/admin/review" className="review-callout"><b>{review}</b><span>{review === 1 ? 'article is' : 'articles are'} waiting for your review</span><em>Review now →</em></Link>)}
       <div style={{ display: 'flex', gap: 12, margin: '22px 0', flexWrap: 'wrap' }}>
         <Link className="btn" href="/admin/articles/new">Write an Article</Link>
         <Link className="btn ghost" href="/admin/videos/new">Upload a Take Five Video</Link>
