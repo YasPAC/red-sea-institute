@@ -25,3 +25,10 @@ REL=re.compile(r'(<a href="(/publications/\$\{esc\(r\.slug\)\})" style="display:
 def article(t):
     t,n=REL.subn(lambda m:'%s<a href="%s" style="font-size:13px;color:#4A5A6A">%s</a>'%(m.group(1),m.group(2),m.group(3)),t); print('related',n); return t
 rw('home.ts',home); rw('publications.ts',pubs); rw('expert.ts',expert); rw('article.ts',article)
+
+# title-case topic and region names in filters and sample cards
+M={'Maritime security':'Maritime Security','Trade and shipping':'Trade and Shipping','Energy and resources':'Energy and Resources','Regional politics':'Regional Politics','Climate and environment':'Climate and Environment','Migration and humanitarian response':'Migration and Humanitarian Response','Gulf states':'Gulf States'}
+def titles(t):
+    for a,b in M.items(): t=t.replace('"%s"'%a,'"%s"'%b).replace(">%s<"%a,">%s<"%b).replace(">%s ·"%a,">%s ·"%b).replace("· %s<"%a,"· %s<"%b)
+    return t
+rw('publications.ts',titles); rw('experts.ts',titles)

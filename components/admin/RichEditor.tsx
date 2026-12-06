@@ -52,7 +52,7 @@ export default function RichEditor({ name, initial = '' }: { name: string; initi
         <B label="Bullet list" on={editor.isActive('bulletList')} run={() => editor.chain().focus().toggleBulletList().run()}>• List</B>
         <B label="Numbered list" on={editor.isActive('orderedList')} run={() => editor.chain().focus().toggleOrderedList().run()}>1. List</B>
         <B label="Quote" on={editor.isActive('blockquote')} run={() => editor.chain().focus().toggleBlockquote().run()}>“ Quote</B>
-        <B label="Insert image" run={() => file.current?.click()}>{busy ? 'Uploading…' : 'Image'}</B>
+        <B label="Insert Image" run={() => file.current?.click()}>{busy ? 'Uploading…' : 'Image'}</B>
         <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
         <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />

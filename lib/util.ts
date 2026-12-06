@@ -2,8 +2,8 @@ import sanitizeHtml from 'sanitize-html';
 
 export const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
-export const TOPICS = ['Maritime security','Trade and shipping','Energy and resources','Regional politics','Climate and environment','Migration and humanitarian response'];
-export const REGIONS = ['Horn of Africa','Arabian Peninsula','Egypt and the Levant','Gulf states','Europe and Asia'];
+export const TOPICS = ['Maritime Security','Trade and Shipping','Energy and Resources','Regional Politics','Climate and Environment','Migration and Humanitarian Response'];
+export const REGIONS = ['Horn of Africa','Arabian Peninsula','Egypt and the Levant','Gulf States','Europe and Asia'];
 export const ARTICLE_TYPES = ['Policy brief','Report','Working paper','Commentary','Explainer','Data','Podcast','Analysis'];
 export const ROLE_GROUPS = ['Senior Fellows','Program Directors','Nonresident Fellows','Visiting Fellows','Research Fellows'];
 
