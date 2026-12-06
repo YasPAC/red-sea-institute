@@ -7,6 +7,7 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   const { id } = await params; const sp = await searchParams;
   const { data } = await (await supabaseServer()).from('events').select('*, event_speakers(*)').eq('id', id).maybeSingle();
   if (!data) notFound();
+  const { data: people } = await (await supabaseServer()).from('experts').select('id,name,title,photo_url').order('name');
   const e = { ...data, speakers: [...(data.event_speakers ?? [])].sort((a: any, b: any) => a.position - b.position) };
-  return (<><h1>{e.title}</h1>{sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}<EventForm e={e} /></>);
+  return (<><h1>{e.title}</h1>{sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}<EventForm e={e} people={people ?? []} /></>);
 }

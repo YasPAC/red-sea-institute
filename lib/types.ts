@@ -16,7 +16,7 @@ export type EventRow = {
   id: string; slug: string; title: string; type: string; summary: string | null; body_html: string | null;
   starts_at: string; ends_at: string | null; timezone: string; location: string | null;
   format: string; image_url: string | null; registration_open: boolean; status: 'draft' | 'published';
-  speakers?: { id: string; name: string; title: string | null; expert_id: string | null }[];
+  speakers?: { id: string; name: string; title: string | null; expert_id: string | null; photo_url?: string | null }[];
 };
 export type VideoRow = {
   id: string; title: string; summary: string | null; expert_id: string | null; mux_playback_id: string | null;

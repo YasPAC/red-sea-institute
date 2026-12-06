@@ -86,7 +86,7 @@ sptok='<div style="display:flex;align-items:center;gap:12px">'
 spits,spend=items(x,inner0,sptok)
 sit=spits[1]
 sv_=SVG_RE.search(sit).group(0)
-sit=rep(sit,sv_,X('sp.expert ? avatar(sp.expert) : AVATARS[0]'))
+sit=rep(sit,sv_,X('sp.expert ? avatar(sp.expert) : avatar({ photo_url: sp.photo_url, name: sp.name })'))
 sit=sub(sit,r'<p style="margin:0;font-size:15px;font-weight:600;color:#fff">.*?</p>','<p style="margin:0;font-size:15px;font-weight:600;color:#fff">'+X("sp.expert ? '<a href=\"/experts/' + esc(sp.expert.slug) + '\" style=\"color:inherit\">' + esc(sp.name) + '</a>' : esc(sp.name)")+'</p>')
 sit=sub(sit,r'(<p style="margin:2px 0 0;font-size:13px;color:#E8E8E3">)(.*?)(</p>)',lambda m:m.group(1)+X('esc(sp.title)')+m.group(3))
 x=x[:inner0]+X("(e.speakers || []).map((sp: any) => "+ts(sit)+").join('')")+x[spend:]

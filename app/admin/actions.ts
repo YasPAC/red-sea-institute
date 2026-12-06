@@ -131,7 +131,12 @@ export async function saveEvent(fd: FormData) {
   if (id) { const { error } = await sb.from('events').update(row).eq('id', id); if (error) back(base, error.message); }
   else { const { data, error } = await sb.from('events').insert(row).select('id').single(); if (error) back(base, error.message.includes('duplicate') ? 'That web address (slug) is already used.' : error.message); eid = data!.id; }
   await sb.from('event_speakers').delete().eq('event_id', eid);
-  const sp = lines(fd, 'speakers').map((l, position) => { const [name, ...rest] = l.split('|'); return { event_id: eid, name: name.trim(), title: rest.join('|').trim() || null, position }; });
+  let parsed: any[] = [];
+  try { parsed = JSON.parse(s(fd, 'speakers_json') || '[]'); } catch {}
+  const sp = (Array.isArray(parsed) ? parsed : []).filter((x) => x && String(x.name ?? '').trim()).map((x, position) => ({
+    event_id: eid, expert_id: x.expert_id || null, name: String(x.name).trim(), title: x.title ? String(x.title).trim() : null,
+    photo_url: x.expert_id ? null : x.photo_url || null, position,
+  }));
   if (sp.length) await sb.from('event_speakers').insert(sp);
   refresh(); back(`/admin/events/${eid}`, 'Saved.', 'saved');
 }

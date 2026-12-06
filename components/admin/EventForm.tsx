@@ -2,11 +2,12 @@ import { saveEvent, deleteEvent } from '@/app/admin/actions';
 import RichEditor from './RichEditor';
 import DateTimeField from './DateTimeField';
 import ConfirmButton from './Confirm';
+import SpeakersField from './SpeakersField';
 import type { EventRow } from '@/lib/types';
 
 const ZONES = ['Africa/Djibouti', 'Africa/Cairo', 'Africa/Nairobi', 'Asia/Riyadh', 'Asia/Dubai', 'Europe/London', 'Europe/Brussels', 'America/New_York', 'UTC'];
 
-export default function EventForm({ e }: { e?: Partial<EventRow> }) {
+export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; people?: { id: string; name: string; title: string | null; photo_url: string | null }[] }) {
   return (
     <>
       <form action={saveEvent} className="form">
@@ -26,8 +27,7 @@ export default function EventForm({ e }: { e?: Partial<EventRow> }) {
             <div><label htmlFor="timezone">Time Zone Shown on the Website</label><select id="timezone" name="timezone" className="field" defaultValue={e?.timezone ?? 'Africa/Djibouti'}>{ZONES.map((z) => <option key={z}>{z}</option>)}</select></div>
             <div><label htmlFor="location">Location</label><input id="location" name="location" className="field" defaultValue={e?.location ?? ''} /></div>
           </div>
-          <div><label htmlFor="speakers">Speakers (one per line, as: Name | Title)</label>
-            <textarea id="speakers" name="speakers" className="field" rows={5} defaultValue={e?.speakers?.map((s) => `${s.name}${s.title ? ' | ' + s.title : ''}`).join('\n')} /></div>
+          <SpeakersField people={people} initial={e?.speakers} />
           <div><label>Full Details (optional)</label><RichEditor name="body_html" initial={e?.body_html ?? ''} /></div>
         </div>
         <div className="panel form">

@@ -325,3 +325,9 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .adm .checks label{color:var(--navy)}
 .adm .checks label:has(input:checked){color:#fff}
 .adm .feature-box{color:var(--navy)}
+
+.speaker-row{display:flex;gap:16px;align-items:flex-start;padding:16px;margin:10px 0;border:1px solid var(--line);background:#fff}
+.speaker-actions{display:flex;flex-direction:column;gap:6px}
+.speaker-actions .btn{min-width:84px}
+.speaker-actions .btn:disabled{opacity:.35;cursor:default}
+@media (max-width:640px){.speaker-row{flex-wrap:wrap}.speaker-actions{flex-direction:row}}
