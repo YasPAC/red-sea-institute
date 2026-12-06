@@ -119,6 +119,10 @@ for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),(
         a='<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px 0">'; b_='<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 0 40px 72px">'
         assert a in pages[k] and b_ in pages[k]
         pages[k]=pages[k].replace(a,'<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px;text-align:center">').replace(b_,'<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 40px 40px;text-align:center">')
+    if k=='contact':
+        m=re.search(r'<div style="padding:26px 0;border-top:1.25px solid #0B2D4B"><p style="[^"]*">Address</p>.*?</p></div>',pages[k],re.S)
+        assert m and 'Corniche' in m.group(0)
+        pages[k]=pages[k][:m.start()]+pages[k][m.end():]
     if k in EDITS: pages[k]=EDITS[k](pages[k])
     if k in PROG: pages[k]=programme(pages[k],**PROG[k])
     if k=='research':
