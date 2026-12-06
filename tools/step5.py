@@ -7,6 +7,28 @@ def nameit(h,label,name,req=False):
     # add name (and required) to the control that follows <label>label</label>
     pat=r'(>'+re.escape(label)+r'</label><(?:input|select|textarea))'
     return sub(h,pat,lambda m:m.group(1)+' name="%s"%s'%(name,' required' if req else ''))
+
+def programme(h,banner,paras,rows):
+    CAP="font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif"
+    h=sub(h,r'(<h1[^>]*>[^<]*</h1><p style="[^"]*">).*?(</p></div></section>)',lambda m:m.group(1)+banner+m.group(2))
+    assert banner in h
+    m=re.search(r'<p style="margin:0 0 56px;padding-left:28px;border-left:4px solid #D45A1F;[^>]*>.*?</p>',h,re.S)
+    lede=re.sub(r'>[^<]*</p>$','>'+paras[0]+'</p>',m.group(0)).replace('margin:0 0 56px','margin:0 0 32px')
+    body=''.join('<p style="margin:0 0 24px;%s;font-size:19px;line-height:1.75;color:#1B2B3A">%s</p>'%(CAP,p) for p in paras[1:])+'<div style="height:8px"></div>'
+    h=h[:m.start()]+lede+body+h[m.end():]
+    a=h.index('<div style="border-bottom:1.25px solid #0B2D4B">'); e=h.index('</div></div></div></section>',a)
+    rws=''.join('<div style="display:flex;flex-wrap:wrap;gap:16px clamp(56px,8vw,128px);padding:34px 0;border-top:1.25px solid #0B2D4B"><div style="flex:1 1 240px;display:flex;gap:18px;align-items:baseline"><span style="flex:none;font-family:Montserrat,Helvetica,sans-serif;font-size:13px;font-weight:600;letter-spacing:.14em;color:#D45A1F">%02d</span><p style="margin:0;font-size:clamp(21px,1.9vw,26px);line-height:1.2;font-weight:600;color:#0B2D4B">%s</p></div><p style="flex:1 1 340px;margin:0;%s;font-size:18px;line-height:1.75;color:#2A3B4C">%s</p></div>'%(i+1,t,CAP,d) for i,(t,d) in enumerate(rows))
+    return h[:a]+'<div style="border-bottom:1.25px solid #0B2D4B">'+rws+h[e:]
+PROG={}
+PROG['geopolitical-competition']=dict(
+banner="The strategies, interests and relationships shaping regional power dynamics, political alignments and the evolving order across the Red Sea region.",
+paras=["The Red Sea's political and strategic environment is shaped by the interests and interactions of regional states and external powers. The United States, China, Russia, European states and India, alongside influential regional powers such as Saudi Arabia, Egypt, the UAE and Türkiye, maintain significant interests in the region, though their objectives, relationships and approaches differ. At the same time, other states bordering the Red Sea and neighbouring countries pursue their own strategic priorities, cultivate external partnerships and navigate competing sources of influence.",
+"RSI examines these interactions and their implications for the regional order and wider geopolitical dynamics. The programme explores how regional and international powers pursue their interests, how their relationships and rivalries shape political and strategic developments, and how these dynamics influence the region's position in international affairs."],
+rows=[("External Powers","The political, diplomatic and strategic engagement of the United States, European states, China, Russia and India, alongside influential regional actors such as the UAE, Qatar and Türkiye. The focus extends to the relationships these powers develop with Red Sea states, their involvement in regional political and security affairs, and the strategic interests underpinning that engagement."),
+("Regional Rivalries and Alignments","The political and strategic relationships among Red Sea states and their neighbours, including bilateral disputes, competing regional ambitions and emerging partnerships. Shifting alliances and patterns of competition and cooperation, and their implications for the regional balance of power, are also central to this area."),
+("Agency and Strategic Hedging","The foreign policy decision-making and strategic calculations of individual states across the Red Sea region. This includes how governments define their national interests, assess external pressures, pursue independent strategic priorities and use diplomatic and economic relationships to expand their room for manoeuvre."),
+("Institutions and Regional Cooperation","The regional institutions and multilateral frameworks through which Red Sea states and their partners pursue cooperation and manage political relationships. The African Union, IGAD, the Arab League and the Council of Arab and African States Bordering the Red Sea and Gulf of Aden feature in this area, particularly in relation to regional diplomacy, political coordination and collective initiatives.")])
+
 pages={}
 # ---- Contact
 reset()
@@ -29,6 +51,7 @@ pages['register']=reg_t
 # ---- static research / about pages
 for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),('MaritimeSecurity','maritime-security'),('Geoeconomics','geoeconomics'),('Climate','climate-resilience'),('WhoWeAre','about'),('MissionVision','mission-vision'),('CoreValues','core-values')]:
     pages[k]=chrome(body(f))
+    if k in PROG: pages[k]=programme(pages[k],**PROG[k])
     if k=='research':
         h=pages[k]
         h=sub(h,r'(<h1[^>]*>Research</h1><p style="[^"]*">).*?(</p></div></section>)',lambda m:m.group(1)+"Independent research and policy analysis on the Red Sea's geopolitical, security and economic dynamics."+m.group(2))
