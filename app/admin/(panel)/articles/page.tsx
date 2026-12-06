@@ -6,15 +6,17 @@ export const metadata = { title: 'Articles' };
 export default async function Articles() {
   const sb = await supabaseServer();
   const { data } = await sb.from('articles').select('id,title,type,status,published_at,featured,slug').order('created_at', { ascending: false });
+  const { data: st } = await sb.rpc('article_stats');
+  const stats = new Map<string, any>((st ?? []).map((x: any) => [x.article_id, x]));
   return (
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>Articles</h1><Link className="btn" href="/admin/articles/new">New Article</Link></div>
-      <table className="tbl"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Date</th><th /></tr></thead><tbody>
+      <table className="tbl"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Date</th><th>Reads</th><th>Shares</th><th /></tr></thead><tbody>
         {data?.map((a) => (<tr key={a.id}>
           <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link>{a.featured && <span className="pill" style={{ marginLeft: 8 }}>Featured</span>}</td>
-          <td style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 13, fontWeight: 600 }}>{a.type}</td><td><span className={`pill ${a.status}`}>{a.status}</span></td><td>{fmtDate(a.published_at)}</td>
+          <td style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 13, fontWeight: 600 }}>{a.type}</td><td><span className={`pill ${a.status}`}>{a.status}</span></td><td>{fmtDate(a.published_at)}</td><td>{Number(stats.get(a.id)?.views ?? 0)}</td><td>{Number(stats.get(a.id)?.shares ?? 0)}</td>
           <td>{a.status === 'published' && <a href={`/publications/${a.slug}`} target="_blank">View ↗</a>}</td></tr>))}
-        {!data?.length && <tr><td colSpan={5} className="muted">No articles yet.</td></tr>}
+        {!data?.length && <tr><td colSpan={7} className="muted">No articles yet.</td></tr>}
       </tbody></table>
     </>
   );

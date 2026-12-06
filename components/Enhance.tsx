@@ -30,6 +30,12 @@ export default function Enhance() {
       if (res.ok) form.reset();
     };
 
+    const canonical = () => location.origin + location.pathname;
+    const closeMenu = (_unused = true) => document.getElementById('rsi-share-menu')?.remove();
+    const track = (channel: string) => {
+      const m = location.pathname.match(/^\/publications\/([^/]+)$/);
+      if (m) navigator.sendBeacon?.('/api/track', new Blob([JSON.stringify({ slug: decodeURIComponent(m[1]), kind: 'share', channel })], { type: 'application/json' }));
+    };
     const onClick = async (ev: MouseEvent) => {
       const t = ev.target as HTMLElement;
       const mux = t.closest('a[data-mux]') as HTMLAnchorElement | null;
@@ -43,13 +49,45 @@ export default function Enhance() {
         mux.replaceWith(box);
         return;
       }
+      const opt = t.closest('[data-share-opt]') as HTMLElement | null;
+      if (opt) {
+        const ch = opt.dataset.shareOpt!;
+        const url = canonical(); const title = document.title.replace(/ \| Red Sea Institute$/, '');
+        const enc = encodeURIComponent;
+        track(ch);
+        if (ch === 'copy') {
+          ev.preventDefault();
+          try { await navigator.clipboard.writeText(url); opt.textContent = 'Link Copied'; setTimeout(closeMenu, 1100); } catch { closeMenu(); }
+        } else {
+          const href = ch === 'linkedin' ? `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`
+            : ch === 'x' ? `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(title)}`
+            : ch === 'facebook' ? `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`
+            : ch === 'whatsapp' ? `https://wa.me/?text=${enc(title + ' ' + url)}`
+            : `mailto:?subject=${enc(title)}&body=${enc(title + '\n\n' + url)}`;
+          opt.setAttribute('href', href); opt.setAttribute('target', ch === 'email' ? '_self' : '_blank'); opt.setAttribute('rel', 'noopener');
+          setTimeout(closeMenu, 150);
+        }
+        return;
+      }
       const share = t.closest('a[data-share]') as HTMLAnchorElement | null;
       if (share) {
         ev.preventDefault();
-        if (navigator.share) { try { await navigator.share({ title: document.title, url: location.href }); } catch {} }
-        else { await navigator.clipboard?.writeText(location.href); share.textContent = 'Link copied'; }
+        if (document.getElementById('rsi-share-menu')) { closeMenu(); return; }
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+          try { await navigator.share({ title: document.title, url: canonical() }); track('native'); } catch {}
+          return;
+        }
+        const r = share.getBoundingClientRect();
+        const menu = document.createElement('div');
+        menu.id = 'rsi-share-menu';
+        menu.style.cssText = `position:absolute;z-index:80;top:${window.scrollY + r.bottom + 6}px;left:${Math.max(12, Math.min(window.scrollX + r.left, window.innerWidth - 220))}px;width:200px;background:#fff;border:1px solid #D9D9D2;border-top:3px solid #D45A1F;box-shadow:0 18px 30px -16px rgba(11,45,75,.4);font-family:'DM Sans',Helvetica,Arial,sans-serif`;
+        const items: [string, string][] = [['linkedin', 'LinkedIn'], ['x', 'X'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['email', 'Email'], ['copy', 'Copy Link']];
+        menu.innerHTML = items.map(([k, l]) => `<a href="#" data-share-opt="${k}" style="display:block;padding:12px 16px;color:#0B2D4B;font-size:15px;font-weight:500;border-bottom:1px solid #eee">${l}</a>`).join('');
+        menu.addEventListener('mouseover', (e) => { const a = (e.target as HTMLElement).closest('a') as HTMLElement | null; menu.querySelectorAll('a').forEach((x) => ((x as HTMLElement).style.color = x === a ? '#D45A1F' : '#0B2D4B')); });
+        document.body.appendChild(menu);
         return;
       }
+      if (!t.closest('#rsi-share-menu')) closeMenu();
       const all = t.closest('input[data-all]') as HTMLInputElement | null;
       if (all) {
         all.closest('fieldset')?.querySelectorAll('input[type=checkbox]:not([data-all])').forEach((i) => ((i as HTMLInputElement).checked = false));

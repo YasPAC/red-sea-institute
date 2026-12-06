@@ -10,6 +10,12 @@ export default async function Dashboard() {
     count('articles', (q) => q.eq('status', 'published')), count('articles', (q) => q.eq('status', 'draft')), count('articles', (q) => q.eq('status', 'scheduled')),
     count('experts'), count('events'), count('videos'), count('contact_messages', (q) => q.eq('handled', false)), count('subscribers'),
   ]);
+  const { data: st } = await sb.rpc('article_stats');
+  const rows: any[] = st ?? [];
+  const ids = rows.filter((r) => Number(r.views_30d) > 0).sort((a, b) => Number(b.views_30d) - Number(a.views_30d)).slice(0, 5).map((r) => r.article_id);
+  const { data: top } = ids.length ? await sb.from('articles').select('id,title').in('id', ids) : { data: [] as any[] };
+  const topRows = ids.map((id) => ({ id, title: top?.find((t: any) => t.id === id)?.title ?? '', ...rows.find((r) => r.article_id === id) }));
+  const sum = (k: string) => rows.reduce((n, r) => n + Number(r[k] ?? 0), 0);
   const Tile = ({ n, l, h }: { n: number; l: string; h: string }) => (<Link href={h} className="panel" style={{ margin: 0, display: 'block' }}><div style={{ fontSize: 34, fontWeight: 500 }}>{n}</div><div className="muted">{l}</div></Link>);
   return (
     <>
@@ -25,6 +31,13 @@ export default async function Dashboard() {
         <Tile n={pub} l="Published Articles" h="/admin/articles" /><Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
         <Tile n={experts} l="Experts and Staff" h="/admin/experts" /><Tile n={events} l="Events" h="/admin/events" /><Tile n={vids} l="Videos" h="/admin/videos" />
         <Tile n={msgs} l="Unhandled Messages" h="/admin/messages" /><Tile n={subs} l="Subscribers" h="/admin/subscribers" />
+      </div>
+      <div className="panel" style={{ marginTop: 24 }}>
+        <h2>Most Read in the Last 30 Days</h2>
+        <p className="muted" style={{ marginBottom: 12 }}>{sum('views')} reads and {sum('shares')} shares in total, all articles.</p>
+        {topRows.length ? (<table className="tbl"><thead><tr><th>Article</th><th>Last 7 Days</th><th>Last 30 Days</th><th>All Time</th><th>Shares</th></tr></thead><tbody>
+          {topRows.map((r: any) => (<tr key={r.id}><td><Link href={`/admin/articles/${r.id}`}>{r.title}</Link></td><td>{Number(r.views_7d)}</td><td>{Number(r.views_30d)}</td><td>{Number(r.views)}</td><td>{Number(r.shares)}</td></tr>))}</tbody></table>)
+          : <p className="muted">No reads yet. They appear here once visitors open your articles.</p>}
       </div>
     </>
   );
