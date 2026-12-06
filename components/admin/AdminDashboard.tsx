@@ -14,8 +14,8 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     count('contact_messages', (q) => q.eq('handled', false)), count('subscribers'),
     sb.rpc('article_stats'), sb.rpc('reads_by_country', { days: 30 }),
   ]);
-  const [{ data: act }, { data: waiting }, { data: people }, { data: evs }] = await Promise.all([
-    sb.rpc('site_activity', { days: 60 }),
+  const [{ data: act }, { data: wk }, { data: waiting }, { data: people }, { data: evs }] = await Promise.all([
+    sb.rpc('site_activity', { days: 60 }), sb.rpc('week_review'),
     sb.from('articles').select('id,title,type,submitted_at,created_by').eq('status', 'in_review').order('submitted_at', { ascending: true }).limit(4),
     sb.from('profiles').select('id,email,full_name'),
     sb.from('events').select('id,title,starts_at,location,format').eq('status', 'published').gte('starts_at', new Date().toISOString()).order('starts_at').limit(3),
@@ -48,7 +48,7 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
 
   return (<div className="cd">
     <div className="cd-hero">
-      <div><span className="cd-date">{today}</span><h1>{greet}, {name}</h1><p>Everything you publish here appears on the website automatically.</p></div>
+      <div><span className="cd-date">{today}</span><h1>{greet}, {name}</h1></div>
       <div className="cd-actions">
         <Link className="btn orange" href="/admin/articles/new">Write an Article</Link>
         <Link className="btn ghost cd-review-btn" href="/admin/review">Needs Review{review > 0 && <i>{review}</i>}</Link>
@@ -59,11 +59,14 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     </div>
 
 
+    <div className="cd-weekhead"><h2>Last 7 Days</h2><span className="muted">The same numbers as the Yearly Review below</span></div>
     <div className="cd-tiles">
-      <Tile v={reads30} l="Reads, Last 30 Days" h={`${fmt(sum('views_7d'))} in the last 7 days${delta(reads30, readsPrev) != null ? ', change vs the 30 days before' : ''}`} c="#D45A1F" d={delta(reads30, readsPrev)} />
-      <Tile v={visits30} l="Website Visits, Last 30 Days" h="Each visitor counted once per visit" c="#2F6F8F" d={delta(visits30, visitsPrev)} />
-      <Tile v={sum('shares')} l="Total Shares" h={sum('shares') ? `${(sum('shares') / Math.max(sum('views'), 1) * 100).toFixed(1)}% of reads were shared` : 'Shares appear once readers use Share'} c="#6B4E9B" />
-      <Tile v={pub} l="Published Articles" h={`${fmt(drafts)} in draft · ${fmt(sched)} scheduled`} c="#2A7A4B" />
+      <Tile v={n(wk?.articles) + n(wk?.videos)} l="Outputs" h={`${fmt(n(wk?.articles))} publications · ${fmt(n(wk?.videos))} Take Five videos`} c="#D45A1F" />
+      <Tile v={n(wk?.events_held)} l="Events Held" h={n(wk?.events_upcoming) ? `${fmt(n(wk?.events_upcoming))} more in the next 7 days` : undefined} c="#2F6F8F" />
+      <Tile v={n(wk?.registrations)} l="Event Registrations" c="#6B4E9B" />
+      <Tile v={n(wk?.reads)} l="Article Reads" h={`${fmt(n(wk?.shares))} shares`} c="#2A7A4B" />
+      <Tile v={n(wk?.visits)} l="Website Visits" h={wk?.tracking_since ? `Counted since ${fmtDate(wk.tracking_since)}` : 'Counting starts with the next visit'} c="#0B2D4B" />
+      <Tile v={n(wk?.subscribers)} l="New Subscribers" h={`${fmt(n(wk?.messages))} messages received`} c="#8A6D1D" />
     </div>
 
 

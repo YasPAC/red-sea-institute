@@ -619,3 +619,4 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .cd-tile .cd-label i{width:8px;height:8px;border-radius:99px;display:inline-block}
 .cd-tile .cd-num{font-size:38px}
 .cd-tile .cd-hint{margin-top:10px;font-size:13px}
+.cd-weekhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 14px}.cd-weekhead h2{margin:0}
