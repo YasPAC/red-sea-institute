@@ -27,7 +27,7 @@ export default async function ContributorDashboard({ sb, name }: { sb: any; name
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const W = 720, H = 190, pad = 6, bw = (W - pad * 2) / Math.max(rows.length, 1);
   const Tile = ({ v, l, h, accent }: { v: number | string; l: string; h?: string; accent?: string }) => (
-    <div className="cd-tile" style={accent ? { borderTopColor: accent } : undefined}><div className="cd-num">{typeof v === 'number' ? fmt(v) : v}</div><div className="cd-label">{l}</div>{h && <div className="cd-hint">{h}</div>}</div>);
+    <div className="cd-tile"><div className="cd-label"><i style={{ background: accent ?? '#0B2D4B' }} />{l}</div><div className="cd-num">{typeof v === 'number' ? fmt(v) : v}</div>{h && <div className="cd-hint">{h}</div>}</div>);
 
   return (<div className="cd">
     <div className="cd-hero">

@@ -44,7 +44,7 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
   const nm = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const Tile = ({ v, l, h, c, d }: { v: number; l: string; h?: string; c: string; d?: number | null }) => (
-    <div className="cd-tile" style={{ borderTopColor: c }}><div className="cd-num">{fmt(v)}{d != null && <span className={`cd-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</span>}</div><div className="cd-label">{l}</div>{h && <div className="cd-hint">{h}</div>}</div>);
+    <div className="cd-tile"><div className="cd-label"><i style={{ background: c }} />{l}</div><div className="cd-num">{fmt(v)}{d != null && <span className={`cd-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</span>}</div>{h && <div className="cd-hint">{h}</div>}</div>);
 
   return (<div className="cd">
     <div className="cd-hero">
@@ -61,9 +61,9 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
 
     <div className="cd-tiles">
       <Tile v={reads30} l="Reads, Last 30 Days" h={`${fmt(sum('views_7d'))} in the last 7 days${delta(reads30, readsPrev) != null ? ', change vs the 30 days before' : ''}`} c="#D45A1F" d={delta(reads30, readsPrev)} />
-      <Tile v={visits30} l="Website Visits, Last 30 Days" h={`${fmt(sum('views'))} article reads all time${delta(visits30, visitsPrev) != null ? ', change vs the 30 days before' : ''}`} c="#2F6F8F" d={delta(visits30, visitsPrev)} />
-      <Tile v={sum('shares')} l="Total Shares" h={sum('views') ? `${(sum('shares') / sum('views') * 100).toFixed(1)}% of readers shared` : undefined} c="#6B4E9B" />
-      <Tile v={pub} l="Published Articles" c="#2A7A4B" />
+      <Tile v={visits30} l="Website Visits, Last 30 Days" h="Each visitor counted once per visit" c="#2F6F8F" d={delta(visits30, visitsPrev)} />
+      <Tile v={sum('shares')} l="Total Shares" h={sum('shares') ? `${(sum('shares') / Math.max(sum('views'), 1) * 100).toFixed(1)}% of reads were shared` : 'Shares appear once readers use Share'} c="#6B4E9B" />
+      <Tile v={pub} l="Published Articles" h={`${fmt(drafts)} in draft · ${fmt(sched)} scheduled`} c="#2A7A4B" />
     </div>
 
 
