@@ -10,5 +10,5 @@ header.rsi-compact > div[aria-hidden="true"] { height: 0 !important; overflow: h
 header.rsi-compact > div:nth-child(2) { box-shadow: 0 6px 18px -10px rgba(11,45,75,.35); }
 header.rsi-compact > div:nth-child(2) > div { min-height: 60px !important; }
 header.rsi-compact a[aria-label] { padding-top: 6px !important; padding-bottom: 6px !important; }
-header.rsi-compact a[aria-label] svg { width: 176px !important; }
+header.rsi-compact a[aria-label] svg { width: 132px !important; }
 header.rsi-compact .ddb { min-height: 60px !important; }
