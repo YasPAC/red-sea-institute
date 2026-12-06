@@ -1,0 +1,10 @@
+import { supabaseServer } from '@/lib/supabase/server';
+
+export const metadata = { title: 'Registrations' };
+export default async function Regs() {
+  const { data } = await (await supabaseServer()).from('registrations').select('*, event:events(title)').order('created_at', { ascending: false }).limit(500);
+  return (<><h1 style={{ marginBottom: 20 }}>Event registrations</h1>
+    <table className="tbl"><thead><tr><th>Event</th><th>Name</th><th>Email</th><th>Organisation</th><th>Attending</th><th>Questions</th></tr></thead><tbody>
+      {data?.map((r: any) => (<tr key={r.id}><td>{r.event?.title}</td><td>{r.first_name} {r.last_name}</td><td>{r.email}</td><td>{r.organisation}</td><td>{r.attendance}</td><td>{r.questions}</td></tr>))}
+      {!data?.length && <tr><td colSpan={6} className="muted">No registrations yet.</td></tr>}</tbody></table></>);
+}

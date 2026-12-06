@@ -1,0 +1,21 @@
+import Link from 'next/link';
+import { supabaseServer } from '@/lib/supabase/server';
+import { fmtDate } from '@/lib/util';
+
+export const metadata = { title: 'Articles' };
+export default async function Articles() {
+  const sb = await supabaseServer();
+  const { data } = await sb.from('articles').select('id,title,type,status,published_at,featured,slug').order('created_at', { ascending: false });
+  return (
+    <>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>Articles</h1><Link className="btn" href="/admin/articles/new">New article</Link></div>
+      <table className="tbl"><thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Date</th><th /></tr></thead><tbody>
+        {data?.map((a) => (<tr key={a.id}>
+          <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link>{a.featured && <span className="pill" style={{ marginLeft: 8 }}>Featured</span>}</td>
+          <td>{a.type}</td><td><span className={`pill ${a.status}`}>{a.status}</span></td><td>{fmtDate(a.published_at)}</td>
+          <td>{a.status === 'published' && <a href={`/publications/${a.slug}`} target="_blank">View ↗</a>}</td></tr>))}
+        {!data?.length && <tr><td colSpan={5} className="muted">No articles yet.</td></tr>}
+      </tbody></table>
+    </>
+  );
+}

@@ -1,0 +1,12 @@
+import { notFound } from 'next/navigation';
+import EventForm from '@/components/admin/EventForm';
+import { supabaseServer } from '@/lib/supabase/server';
+
+export const metadata = { title: 'Edit event' };
+export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
+  const { id } = await params; const sp = await searchParams;
+  const { data } = await (await supabaseServer()).from('events').select('*, event_speakers(*)').eq('id', id).maybeSingle();
+  if (!data) notFound();
+  const e = { ...data, speakers: [...(data.event_speakers ?? [])].sort((a: any, b: any) => a.position - b.position) };
+  return (<><h1>{e.title}</h1>{sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}<EventForm e={e} /></>);
+}
