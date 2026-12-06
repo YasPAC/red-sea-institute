@@ -62,10 +62,15 @@ export default function Enhance() {
       if (el?.matches?.('select[data-auto]')) el.form?.requestSubmit();
     };
 
+    const hdr = document.querySelector('header') as HTMLElement | null;
+    const onScroll = () => hdr?.classList.toggle('rsi-compact', window.scrollY > 80);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
-    return () => { document.removeEventListener('submit', onSubmit); document.removeEventListener('click', onClick); document.removeEventListener('change', onChange); };
+    return () => { window.removeEventListener('scroll', onScroll); document.removeEventListener('submit', onSubmit); document.removeEventListener('click', onClick); document.removeEventListener('change', onChange); };
   }, []);
   return null;
 }
