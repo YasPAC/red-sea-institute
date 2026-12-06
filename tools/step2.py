@@ -95,8 +95,11 @@ x=sub(x,r'<a class="calitem" href="https://calendar\.google\.com[^"]*"','<a clas
 x=sub(x,r'<a class="calitem" href="data:text/calendar[^"]*" download="[^"]*"','<a class="calitem" href="'+X('icsUri(e)')+'" download="red-sea-institute-event.ics"')
 event_t=X('e ? '+ts(x)+' : '+ts(o))
 
+about_t=h[secs[4][0]:secs[4][1]]
+assert 'min-height:460px' in about_t
+about_t=about_t.replace('min-height:460px','min-height:clamp(560px,78vh,760px)').replace('padding:64px 72px 64px 56px','padding:96px 72px 96px 56px')
 g=lambda i:h[secs[i][1]:secs[i+1][0]]
-out=h[:secs[0][0]]+hero_t+g(0)+latest_t+g(1)+take_t+g(2)+event_t+g(3)+about+h[secs[-1][1]:]
+out=h[:secs[0][0]]+hero_t+g(0)+latest_t+g(1)+take_t+g(2)+event_t+g(3)+about_t+h[secs[-1][1]:]
 out=links(out)
 mod="""import { Header, Footer } from '../shared';
 import { AVATARS } from '../faces';
