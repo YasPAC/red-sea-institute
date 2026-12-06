@@ -1,19 +1,12 @@
 import Link from 'next/link';
 import { getMe } from '@/lib/roles';
+import ContributorDashboard from '@/components/admin/ContributorDashboard';
 
 export const metadata = { title: 'Dashboard' };
 
 export default async function Dashboard() {
   const { sb, isEditor, name } = await getMe();
-  if (!isEditor) {
-    const { data: mine } = await sb.from('articles').select('id,title,status,review_note').order('updated_at', { ascending: false });
-    const back = (mine ?? []).filter((a) => a.status === 'changes_requested');
-    return (<><h1>Welcome, {name}</h1>
-      <p className="muted" style={{ margin: '6px 0 22px' }}>Write your article, edit it together with others, and submit it when it is ready. Your editor approves it before it goes live.</p>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}><Link className="btn" href="/admin/articles/new">Write an Article</Link><Link className="btn ghost" href="/admin/articles">My Articles</Link></div>
-      {back.length > 0 && <div className="panel"><h2>Changes Requested</h2>{back.map((a) => <p key={a.id} style={{ margin: '8px 0' }}><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link><br /><span className="muted">{a.review_note}</span></p>)}</div>}
-      <div className="panel"><h2>Your Articles</h2><p className="muted">{(mine ?? []).filter((a) => a.status === 'draft').length} drafts · {(mine ?? []).filter((a) => a.status === 'in_review').length} submitted · {(mine ?? []).filter((a) => a.status === 'published').length} published</p></div></>);
-  }
+  if (!isEditor) return <ContributorDashboard sb={sb} name={name} />;
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, experts, events, vids, msgs, subs] = await Promise.all([
     count('articles', (q) => q.eq('status', 'published')), count('articles', (q) => q.eq('status', 'draft')), count('articles', (q) => q.eq('status', 'scheduled')),

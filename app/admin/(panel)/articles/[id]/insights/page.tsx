@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { supabaseServer } from '@/lib/supabase/server';
+import { getMe } from '@/lib/roles';
 import { fmtDate } from '@/lib/util';
 
 export const metadata = { title: 'Article Insights' };
@@ -8,21 +8,21 @@ const CH: Record<string, string> = { linkedin: 'LinkedIn', x: 'X', facebook: 'Fa
 
 export default async function Insights({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const sb = await supabaseServer();
+  const { sb, isEditor } = await getMe();
   const { data: a } = await sb.from('articles').select('id,title,slug,status,published_at,type').eq('id', id).maybeSingle();
   if (!a) notFound();
-  const [{ data: st }, { data: bd }] = await Promise.all([sb.rpc('article_stats'), sb.rpc('article_breakdown', { aid: id })]);
+  const [{ data: st }, { data: bd }] = await Promise.all([sb.rpc(isEditor ? 'article_stats' : 'my_article_stats'), sb.rpc('article_breakdown', { aid: id })]);
   const me: any = (st ?? []).find((x: any) => x.article_id === id) ?? {};
   const nm = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
   const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const Tile = ({ n, l }: { n: number; l: string }) => (<div className="panel" style={{ margin: 0 }}><div style={{ fontSize: 34, fontWeight: 500 }}>{n}</div><div className="muted">{l}</div></div>);
   return (
     <>
-      <p style={{ marginBottom: 8 }}><Link href="/admin/articles">← All Articles</Link></p>
+      <p style={{ marginBottom: 8 }}><Link href="/admin/articles">← {isEditor ? 'All Articles' : 'My Articles'}</Link></p>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
         <h1 style={{ flex: 1, minWidth: 260 }}>{a.title}</h1>
         <div style={{ display: 'flex', gap: 10 }}>
-          <Link className="btn" href={`/admin/articles/${a.id}`}>Edit</Link>
+          <Link className="btn" href={`/admin/articles/${a.id}`}>{isEditor || ['draft', 'changes_requested'].includes(a.status) ? 'Edit' : 'View'}</Link>
           {a.status === 'published' && <a className="btn ghost" href={`/publications/${a.slug}`} target="_blank">View ↗</a>}
         </div>
       </div>
