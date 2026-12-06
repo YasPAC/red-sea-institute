@@ -7,7 +7,7 @@ export const metadata = { title: 'Team' };
 export default async function Team({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const sp = await searchParams;
   const { sb, role, user } = await getMe();
-  if (role === 'contributor') redirect('/admin');
+  if (role !== 'admin') redirect('/admin');
   const { data } = await sb.from('profiles').select('*').order('created_at');
   return (<><h1>Team</h1>
     {sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}

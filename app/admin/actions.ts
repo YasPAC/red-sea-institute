@@ -273,7 +273,7 @@ export async function setRole(fd: FormData) {
 }
 export async function createAccount(fd: FormData) {
   const { role } = await getMe();
-  if (role === 'contributor') back('/admin/team', 'You do not have permission to add people.');
+  if (role !== 'admin') back('/admin/team', 'Only an admin can add people.');
   const email = s(fd, 'email').toLowerCase(); const password = s(fd, 'password'); const name = s(fd, 'full_name');
   let newRole = s(fd, 'role');
   if (role === 'editor') newRole = 'contributor';

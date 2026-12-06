@@ -34,7 +34,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { label: 'Take Five Videos', href: '/admin/videos' }, { label: 'Experts and Staff', href: '/admin/experts' },
       { label: 'Events', href: '/admin/events' }, { label: 'Registrations', href: '/admin/registrations', badge: regs },
       { label: 'Subscribers', href: '/admin/subscribers', badge: subs }, { label: 'Messages', href: '/admin/messages', badge: msgs },
-      { label: 'Team', href: '/admin/team' }, { label: 'My Account', href: '/admin/account' },
+      ...(me.role === 'admin' ? [{ label: 'Team', href: '/admin/team' }] : []), { label: 'My Account', href: '/admin/account' },
     ];
   } else {
     const back = await sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'changes_requested').then((r) => r.count ?? 0);
