@@ -57,6 +57,10 @@ for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),(
         o="The Institute approaches the Red Sea as a connected strategic space, while recognising the distinct interests, priorities and agency of the states and societies that surround it."
         assert o in pages[k]
         pages[k]=pages[k].replace(o,"The Institute recognises the Red Sea as a connected strategic space, shaped by the interests, priorities and decisions of the states and societies that surround it.")
+    if k=='about':
+        a='<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px 0">'; b_='<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 0 40px 72px">'
+        assert a in pages[k] and b_ in pages[k]
+        pages[k]=pages[k].replace(a,'<div style="flex:1 1 280px;position:relative;padding:36px 40px 40px;text-align:center">').replace(b_,'<div style="flex:1 1 280px;position:relative;border-left:1.25px solid #0B2D4B;padding:36px 40px 40px;text-align:center">')
     if k in PROG: pages[k]=programme(pages[k],**PROG[k])
     if k=='research':
         h=pages[k]
