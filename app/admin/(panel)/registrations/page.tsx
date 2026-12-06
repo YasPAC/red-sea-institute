@@ -1,7 +1,9 @@
+import { markSeen } from '@/lib/adminSeen';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Registrations' };
 export default async function Regs() {
+  await markSeen('registrations');
   const { data } = await (await supabaseServer()).from('registrations').select('*, event:events(title)').order('created_at', { ascending: false }).limit(500);
   return (<><h1 style={{ marginBottom: 20 }}>Event Registrations</h1>
     <table className="tbl"><thead><tr><th>Event</th><th>Name</th><th>Email</th><th>Organisation</th><th>Attending</th><th>Questions</th></tr></thead><tbody>

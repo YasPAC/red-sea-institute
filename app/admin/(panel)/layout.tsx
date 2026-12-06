@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { hasSupabase, supabaseServer } from '@/lib/supabase/server';
 import { signOut } from '../actions';
+import AdminNav, { type NavItem } from '@/components/admin/AdminNav';
 import '../admin.css';
 
 export const dynamic = 'force-dynamic';
@@ -14,18 +14,36 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!user) redirect('/admin/login');
   const { data: me } = await sb.from('profiles').select('role,email').eq('id', user.id).maybeSingle();
   if (!me) redirect('/admin/login?error=' + encodeURIComponent('This account does not have access.'));
-  const links: [string, string][] = [['Dashboard', '/admin'], ['Articles', '/admin/articles'], ['Experts and Staff', '/admin/experts'], ['Events', '/admin/events'], ['Take Five Videos', '/admin/videos'], ['Messages', '/admin/messages'], ['Registrations', '/admin/registrations'], ['Subscribers', '/admin/subscribers']];
-  if (me.role === 'admin') links.push(['Team', '/admin/team']);
-  links.push(['My Account', '/admin/account']);
+  const { data: seen } = await sb.from('admin_seen').select('section,seen_at').eq('user_id', user.id);
+  const since = (k: string) => seen?.find((x) => x.section === k)?.seen_at;
+  const fresh = async (table: 'subscribers' | 'registrations', k: string) => {
+    let q = sb.from(table).select('id', { count: 'exact', head: true });
+    const t = since(k); if (t) q = q.gt('created_at', t);
+    return (await q).count ?? 0;
+  };
+  const [msgs, subs, regs] = await Promise.all([
+    sb.from('contact_messages').select('id', { count: 'exact', head: true }).eq('handled', false).then((r) => r.count ?? 0),
+    fresh('subscribers', 'subscribers'), fresh('registrations', 'registrations'),
+  ]);
+  const items: NavItem[] = [
+    { label: 'Dashboard', href: '/admin' }, { label: 'Articles', href: '/admin/articles' },
+    { label: 'Take Five Videos', href: '/admin/videos' }, { label: 'Experts and Staff', href: '/admin/experts' },
+    { label: 'Events', href: '/admin/events' }, { label: 'Registrations', href: '/admin/registrations', badge: regs },
+    { label: 'Subscribers', href: '/admin/subscribers', badge: subs }, { label: 'Messages', href: '/admin/messages', badge: msgs },
+  ];
+  if (me.role === 'admin') items.push({ label: 'Team', href: '/admin/team' });
+  items.push({ label: 'My Account', href: '/admin/account' });
   return (
     <div className="adm">
       <aside>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-reverse.svg" alt="Red Sea Institute" />
-        {links.map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}
-        <a href="/" target="_blank" rel="noopener" style={{ marginTop: 18, opacity: .8 }}>View website ↗</a>
-        <form action={signOut} style={{ marginTop: 10 }}><button className="btn ghost sm" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)' }}>Sign Out</button></form>
-        <p style={{ fontSize: 12, opacity: .6, padding: '14px 12px 0' }}>{me.email}</p>
+        <AdminNav items={items} />
+        <div className="adm-foot">
+          <a href="/" target="_blank" rel="noopener">View Website ↗</a>
+          <form action={signOut}><button>Sign Out</button></form>
+        </div>
+        <p className="adm-email">{me.email}</p>
       </aside>
       <main>{children}</main>
     </div>
