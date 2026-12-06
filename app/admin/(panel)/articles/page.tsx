@@ -15,7 +15,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const Pill = ({ s }: { s: string }) => <span className={`pill ${s}`}>{STATUS_LABEL[s] ?? s}</span>;
   return (
     <>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>{isEditor ? 'Articles' : 'My Articles'}</h1><Link className="btn" href="/admin/articles/new">New Article</Link></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>{isEditor ? 'Articles' : 'My Articles'}</h1><div style={{ display: 'flex', gap: 10 }}>{isEditor && <Link className="btn ghost" href="/admin/review">Needs Review{review.length ? ` (${review.length})` : ''}</Link>}<Link className="btn" href="/admin/articles/new">New Article</Link></div></div>
       {sp.saved && <div className="note ok">{sp.saved}</div>}
       {isEditor && review.length > 0 && (
         <div className="panel" style={{ borderTopColor: '#2F6F8F' }}>
