@@ -32,3 +32,18 @@ def titles(t):
     for a,b in M.items(): t=t.replace('"%s"'%a,'"%s"'%b).replace(">%s<"%a,">%s<"%b).replace(">%s ·"%a,">%s ·"%b).replace("· %s<"%a,"· %s<"%b)
     return t
 rw('publications.ts',titles); rw('experts.ts',titles)
+
+# extra topics and regions (added to the filters on Publications and Experts)
+def more_pubs(t):
+    if 'value="Sahel"' in t: return t
+    for name,last,new in (('region','Europe and Asia',['North Africa','West Africa','Sahel']),('topic','Migration and Humanitarian Response',['Global Order','Multilateralism','Global Security'])):
+        m=re.search(r'<label[^>]*><input type="checkbox" name="%s" value="%s".*?</label>'%(name,last),t,re.S)
+        blk=m.group(0); t=t.replace(blk,blk+''.join(blk.replace(last,v) for v in new),1)
+    return t
+def more_experts(t):
+    if '>Sahel</option>' in t: return t
+    def opt(k,v): return '<option value="%s"${d.f.%s === \'%s\' ? \' selected\' : \'\'}>%s</option>'%(v,k,v,v)
+    for k,last,new in (('region','Europe and Asia',['North Africa','West Africa','Sahel']),('topic','Migration and Humanitarian Response',['Global Order','Multilateralism','Global Security'])):
+        t=t.replace(opt(k,last),opt(k,last)+''.join(opt(k,v) for v in new),1)
+    return t
+rw('publications.ts',more_pubs); rw('experts.ts',more_experts)
