@@ -608,3 +608,8 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .cd-cal b{font-size:22px;line-height:1;font-weight:600}.cd-cal span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#D45A1F;font-weight:700;margin-top:3px}
 .cd-event strong{display:block;font-size:15px;line-height:1.35}.cd-event div span{display:block;font-size:13px;color:var(--muted);margin-top:2px}.cd-event em{display:block;font-style:normal;font-size:13px;font-weight:600;color:#2A7A4B;margin-top:3px}
 .cd-chart{border-radius:16px}
+/* dashboard section spacing */
+.cd-hero{margin-bottom:28px}
+.cd-tiles{gap:20px;margin-bottom:28px}
+.cd-grid{gap:20px;margin-bottom:28px}
+.cd .panel{margin-bottom:28px}.cd .cd-grid .panel{margin-bottom:0}
