@@ -28,12 +28,12 @@ export default async function Articles({ searchParams }: { searchParams: Promise
         </div>)}
       <table className="tbl"><thead><tr><th>Title</th><th>Type</th><th>Status</th><><th>Published On</th><th>Reads</th><th>Shares</th></><th /></tr></thead><tbody>
         {data?.map((a) => (<tr key={a.id}>
-          <td><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href={`/admin/articles/${a.id}/insights`} style={{ fontWeight: 600 }}>{a.title}</Link>{a.featured && <span className="pill" style={{ flex: 'none', whiteSpace: 'nowrap' }}>Featured</span>}</div>
+          <td><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Link href={a.status === 'published' ? `/admin/articles/${a.id}/insights` : `/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link>{a.featured && <span className="pill" style={{ flex: 'none', whiteSpace: 'nowrap' }}>Featured</span>}</div>
             {isEditor && a.created_by && <div className="muted" style={{ fontSize: 13 }}>{who(a.created_by)}</div>}</td>
           <td style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 13, fontWeight: 600 }}>{a.type}</td><td><Pill s={a.status} /></td>
           <><td>{fmtDate(a.published_at)}</td><td>{Number(stats.get(a.id)?.views ?? 0)}</td><td>{Number(stats.get(a.id)?.shares ?? 0)}</td></>
           <td><div className="row-actions">
-            <Link className="btn ghost sm" href={`/admin/articles/${a.id}/insights`}>Insights</Link>
+            {a.status === 'published' && <Link className="btn ghost sm" href={`/admin/articles/${a.id}/insights`}>Insights</Link>}
             <Link className="btn ghost sm" href={`/admin/articles/${a.id}`}>{isEditor || ['draft', 'changes_requested'].includes(a.status) ? 'Edit' : 'View'}</Link>
             {a.status === 'published' && <a className="btn ghost sm" href={`/publications/${a.slug}`} target="_blank">View ↗</a>}</div></td></tr>))}
         {!data?.length && <tr><td colSpan={8} className="muted">{isEditor ? 'No articles yet.' : 'You have no articles yet. Press New Article to start one.'}</td></tr>}

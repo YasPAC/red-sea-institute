@@ -33,7 +33,7 @@ export default async function ContributorDashboard({ sb, name }: { sb: any; name
     <div className="cd-hero">
       <div><h1>Welcome, {name}</h1>
         <p>Write your article and press Submit when it is ready. Your editor takes it from there.</p></div>
-      <div className="cd-actions"><Link className="btn orange" href="/admin/articles/new">Write an Article</Link><Link className="btn ghost" href="/admin/documents">Documents</Link></div>
+      <div className="cd-actions"><Link className="btn orange" href="/admin/articles/new">Write an Article</Link><Link className="btn ghost" href="/admin/documents">Word Documents</Link></div>
     </div>
 
     {back.length > 0 && (<div className="cd-back"><h2>Changes Requested</h2>
@@ -70,13 +70,13 @@ export default async function ContributorDashboard({ sb, name }: { sb: any; name
     <div className="cd-grid cd-grid2">
       <div className="panel">
         <div className="cd-head"><h2>How Your Articles Are Doing</h2><Link href="/admin/articles">All articles →</Link></div>
-        {arts.length ? (<table className="tbl"><thead><tr><th>Article</th><th>Status</th><th>Reads</th><th>30 Days</th><th>Shares</th><th /></tr></thead><tbody>
-          {arts.slice(0, 8).map((a) => { const s = stats.get(a.id) ?? {}; return (<tr key={a.id}>
-            <td><Link href={`/admin/articles/${a.id}/insights`} style={{ fontWeight: 600 }}>{a.title}</Link><div className="muted" style={{ fontSize: 13 }}>{a.published_at ? `Published ${fmtDate(a.published_at)}` : `Updated ${fmtDate(a.updated_at)}`}</div></td>
+        {ranked.length ? (<table className="tbl"><thead><tr><th>Article</th><th>Status</th><th>Reads</th><th>30 Days</th><th>Shares</th><th /></tr></thead><tbody>
+          {ranked.slice(0, 8).map((a) => { const s = stats.get(a.id) ?? {}; return (<tr key={a.id}>
+            <td><Link href={`/admin/articles/${a.id}/insights`} style={{ fontWeight: 600 }}>{a.title}</Link><div className="muted" style={{ fontSize: 13 }}>Published {fmtDate(a.published_at)}</div></td>
             <td><span className={`pill ${a.status}`}>{STATUS_LABEL[a.status] ?? a.status}</span></td>
             <td>{fmt(n(s.views))}</td><td>{fmt(n(s.views_30d))}</td><td>{fmt(n(s.shares))}</td>
             <td><div className="row-actions"><Link className="btn ghost sm" href={`/admin/articles/${a.id}/insights`}>Insights</Link></div></td></tr>); })}
-        </tbody></table>) : <p className="muted">You have no articles yet. Press <b>Write an Article</b> to start one.</p>}
+        </tbody></table>) : <p className="muted">Insights appear here once an article of yours is published.</p>}
       </div>
 
       <div className="panel cd-side">

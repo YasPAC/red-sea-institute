@@ -218,7 +218,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor]);
 
-  if (!editor) return <div className="doc-loading">Loading the document…</div>;
+  if (!editor) return <div className="doc-loading">Loading the Word Document…</div>;
 
   // ───────── comments ─────────
   const ping = () => shared.provider.send('c', { t: String(Date.now()) });
@@ -311,7 +311,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     const { error } = await supabaseBrowser().from('document_members').upsert({ document_id: doc.id, user_id: pick, access: pickAccess });
     setShareBusy(false);
     if (error) { setShareMsg('Could not add them: ' + error.message); return; }
-    setMem((m) => [...m.filter((x) => x.user_id !== pick), { user_id: pick, access: pickAccess }]); setPick(''); setShareMsg('Added. They will now see this document under Documents.');
+    setMem((m) => [...m.filter((x) => x.user_id !== pick), { user_id: pick, access: pickAccess }]); setPick(''); setShareMsg('Added. They will now see this Word Document under Word Documents.');
   };
   const setAccess = async (uid: string, access: string) => {
     const { error } = await supabaseBrowser().from('document_members').update({ access }).eq('document_id', doc.id).eq('user_id', uid);
@@ -327,8 +327,8 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   return (
     <div className="dw">
       <header className="dw-top">
-        <a className="dw-back" href="/admin/documents" aria-label="Back to Documents">← Documents</a>
-        <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Document title" />
+        <a className="dw-back" href="/admin/documents" aria-label="Back to Word Documents">← Word Documents</a>
+        <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Word Document title" />
         <div className="dw-right">
           <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
           {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
@@ -340,7 +340,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           {me.canMakeArticle && !readOnly && (
             <form action={documentToArticle} onSubmit={(e) => { (e.currentTarget.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
               <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
-              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the suggestions first' : 'Turn this document into a draft article'}>Make Article</button>
+              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the suggestions first' : 'Turn this Word Document into a draft article'}>Make Article</button>
             </form>)}
           <button type="button" className="dw-share" onClick={() => { setShareOpen(true); setShareMsg(''); }}>Share</button>
         </div>
@@ -417,7 +417,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
       </div>
 
       {shareOpen && (
-        <div className="dw-modal" role="dialog" aria-modal="true" aria-label="Share this document" onClick={(e) => { if (e.target === e.currentTarget) setShareOpen(false); }}>
+        <div className="dw-modal" role="dialog" aria-modal="true" aria-label="Share this Word Document" onClick={(e) => { if (e.target === e.currentTarget) setShareOpen(false); }}>
           <div className="dw-dialog">
             <div className="dw-dhead"><h2>Share “{clip(title, 40)}”</h2><button type="button" onClick={() => setShareOpen(false)} aria-label="Close">✕</button></div>
             {me.isOwner && (<div className="dw-add">

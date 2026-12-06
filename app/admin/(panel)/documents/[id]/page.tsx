@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getMe } from '@/lib/roles';
 import DocWorkspace from '@/components/docs/DocWorkspace';
 
-export const metadata = { title: 'Document' };
+export const metadata = { title: 'Word Document' };
 const COLORS = ['#D45A1F', '#2F6F8F', '#6B4E9B', '#2A7A4B', '#B03A5B', '#8A6D1D'];
 const colorFor = (id: string) => COLORS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % COLORS.length];
 
