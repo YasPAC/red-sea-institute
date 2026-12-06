@@ -6,7 +6,8 @@ const dayLabel = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en
 const delta = (now: number, before: number) => (before > 0 ? Math.round(((now - before) / before) * 100) : null);
 const fmt = (v: number) => v.toLocaleString('en-GB');
 
-export default async function AdminDashboard({ sb, name }: { sb: any; name: string }) {
+export default async function AdminDashboard({ sb, name, role }: { sb: any; name: string; role: string }) {
+  const isAdmin = role === 'admin';
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, review, experts, events, vids, msgs, subs, { data: st }, { data: ctry }] = await Promise.all([
     count('articles', (q) => q.eq('status', 'published')), count('articles', (q) => q.eq('status', 'draft')), count('articles', (q) => q.eq('status', 'scheduled')),
@@ -79,6 +80,7 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     <Summary title="Last 30 Days" r={mo} />
 
 
+    {isAdmin && (<>
     <div className="cd-grid cd-grid1">
       <div className="panel cd-chart">
         <div className="cd-head"><h2>Reads and Visits, Last 30 Days</h2><span className="cd-legend"><i style={{ background: '#2F6F8F' }} />Reads<i style={{ background: '#D45A1F' }} />Website visits</span></div>
@@ -107,6 +109,7 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
           : <p className="muted">No readers in the last 30 days yet.</p>}
       </div>
     </div>
+    </>)}
 
     <div className="panel">
       <div className="cd-head"><h2>Upcoming Events</h2><Link href="/admin/events">All events →</Link></div>
