@@ -23,7 +23,7 @@ export default async function Dashboard() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 16 }}>
         <Tile n={pub} l="Published articles" h="/admin/articles" /><Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
-        <Tile n={experts} l="Experts and staff" h="/admin/experts" /><Tile n={events} l="Events" h="/admin/events" /><Tile n={vids} l="Videos" h="/admin/videos" />
+        <Tile n={experts} l="Experts and Staff" h="/admin/experts" /><Tile n={events} l="Events" h="/admin/events" /><Tile n={vids} l="Videos" h="/admin/videos" />
         <Tile n={msgs} l="Unhandled messages" h="/admin/messages" /><Tile n={subs} l="Subscribers" h="/admin/subscribers" />
       </div>
     </>

@@ -31,7 +31,7 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
         <h2 style={{ fontSize: 20 }}>Authors</h2>
         <div className="two">{[0, 1, 2, 3].map((i) => (
           <div key={i}><label htmlFor={`a${i}`}>Author {i + 1}</label><select id={`a${i}`} name="authors" className="field" defaultValue={authorIds[i] ?? ''}><option value="">None</option>{experts.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>))}</div>
-        <p className="hint">Add the author to &quot;Experts and staff&quot; first if they are not in this list.</p>
+        <p className="hint">Add the author to &quot;Experts and Staff&quot; first if they are not in this list.</p>
       </div>
 
       <div className="panel form">

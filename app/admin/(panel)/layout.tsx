@@ -14,7 +14,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!user) redirect('/admin/login');
   const { data: me } = await sb.from('profiles').select('role,email').eq('id', user.id).maybeSingle();
   if (!me) redirect('/admin/login?error=' + encodeURIComponent('This account does not have access.'));
-  const links: [string, string][] = [['Dashboard', '/admin'], ['Articles', '/admin/articles'], ['Experts and staff', '/admin/experts'], ['Events', '/admin/events'], ['Take Five videos', '/admin/videos'], ['Messages', '/admin/messages'], ['Registrations', '/admin/registrations'], ['Subscribers', '/admin/subscribers']];
+  const links: [string, string][] = [['Dashboard', '/admin'], ['Articles', '/admin/articles'], ['Experts and Staff', '/admin/experts'], ['Events', '/admin/events'], ['Take Five videos', '/admin/videos'], ['Messages', '/admin/messages'], ['Registrations', '/admin/registrations'], ['Subscribers', '/admin/subscribers']];
   if (me.role === 'admin') links.push(['Team', '/admin/team']);
   links.push(['My account', '/admin/account']);
   return (

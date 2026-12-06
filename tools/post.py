@@ -8,6 +8,7 @@ UNLINK=re.compile(r'<a href="/experts(?:/[^"]*)?" style="color:inherit">(.*?)</a
 def home(t):
     t=UNLINK.sub(r'\1',t)
     # hero byline + date
+    t=t.replace('Read the brief →','Read the Brief →')
     t,n1=re.subn(r'(<p class="hf" style="margin:28px 0 0;font-size:19px;font-weight:600;color:#fff">By .*?</p><p style="margin:6px 0 0;font-size:15px;color:#9DB0C1">.*?</p>)(<a class="bl" href="([^"]+)")',
         lambda m:'<a href="%s" style="display:block;color:inherit">%s</a>%s'%(m.group(3),m.group(1),m.group(2)),t,flags=re.S)
     t,n2=cards(t); print('home hero',n1,'cards',n2); return t
