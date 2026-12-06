@@ -14,8 +14,8 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     count('contact_messages', (q) => q.eq('handled', false)), count('subscribers'),
     sb.rpc('article_stats'), sb.rpc('reads_by_country', { days: 30 }),
   ]);
-  const [{ data: act }, { data: wk }, { data: waiting }, { data: people }, { data: evs }] = await Promise.all([
-    sb.rpc('site_activity', { days: 60 }), sb.rpc('week_review'),
+  const [{ data: act }, { data: wk }, { data: mo }, { data: waiting }, { data: people }, { data: evs }] = await Promise.all([
+    sb.rpc('site_activity', { days: 60 }), sb.rpc('period_review', { days: 7 }), sb.rpc('period_review', { days: 30 }),
     sb.from('articles').select('id,title,type,submitted_at,created_by').eq('status', 'in_review').order('submitted_at', { ascending: true }).limit(4),
     sb.from('profiles').select('id,email,full_name'),
     sb.from('events').select('id,title,starts_at,location,format').eq('status', 'published').gte('starts_at', new Date().toISOString()).order('starts_at').limit(3),
@@ -46,6 +46,14 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
   const Tile = ({ v, l, h, c, d }: { v: number; l: string; h?: string; c: string; d?: number | null }) => (
     <div className="cd-tile"><div className="cd-label"><i style={{ background: c }} />{l}</div><div className="cd-num">{fmt(v)}{d != null && <span className={`cd-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}%</span>}</div>{h && <div className="cd-hint">{h}</div>}</div>);
 
+  const Summary = ({ title, r }: { title: string; r: any }) => (<>
+    <div className="cd-weekhead"><h2>{title}</h2></div>
+    <div className="cd-tiles">
+      <Tile v={n(r?.articles) + n(r?.videos)} l="Outputs" h={`${fmt(n(r?.articles))} publications · ${fmt(n(r?.videos))} Take Five videos`} c="#D45A1F" />
+      <Tile v={n(r?.reads)} l="Article Reads" h={`${fmt(n(r?.shares))} shares`} c="#2A7A4B" />
+      <Tile v={n(r?.visits)} l="Website Visits" h={r?.tracking_since ? `Counted since ${fmtDate(r.tracking_since)}` : 'Counting starts with the next visit'} c="#0B2D4B" />
+      <Tile v={n(r?.subscribers)} l="New Subscribers" h={`${fmt(n(r?.messages))} messages received`} c="#8A6D1D" />
+    </div></>);
   return (<div className="cd">
     <div className="cd-hero">
       <div><span className="cd-date">{today}</span><h1>{greet}, {name}</h1></div>
@@ -59,15 +67,8 @@ export default async function AdminDashboard({ sb, name }: { sb: any; name: stri
     </div>
 
 
-    <div className="cd-weekhead"><h2>Last 7 Days</h2><span className="muted">The same numbers as the Yearly Review below</span></div>
-    <div className="cd-tiles">
-      <Tile v={n(wk?.articles) + n(wk?.videos)} l="Outputs" h={`${fmt(n(wk?.articles))} publications · ${fmt(n(wk?.videos))} Take Five videos`} c="#D45A1F" />
-      <Tile v={n(wk?.events_held)} l="Events Held" h={n(wk?.events_upcoming) ? `${fmt(n(wk?.events_upcoming))} more in the next 7 days` : undefined} c="#2F6F8F" />
-      <Tile v={n(wk?.registrations)} l="Event Registrations" c="#6B4E9B" />
-      <Tile v={n(wk?.reads)} l="Article Reads" h={`${fmt(n(wk?.shares))} shares`} c="#2A7A4B" />
-      <Tile v={n(wk?.visits)} l="Website Visits" h={wk?.tracking_since ? `Counted since ${fmtDate(wk.tracking_since)}` : 'Counting starts with the next visit'} c="#0B2D4B" />
-      <Tile v={n(wk?.subscribers)} l="New Subscribers" h={`${fmt(n(wk?.messages))} messages received`} c="#8A6D1D" />
-    </div>
+    <Summary title="Last 7 Days" r={wk} />
+    <Summary title="Last 30 Days" r={mo} />
 
 
     <div className="cd-grid cd-grid2">
