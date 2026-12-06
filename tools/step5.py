@@ -93,6 +93,8 @@ def values_edit(h):
     return h
 EDITS={'about':about_edit,'mission-vision':mission_edit,'core-values':values_edit}
 
+def must(h,a,b):
+    assert a in h,a[:60]; return h.replace(a,b,1)
 pages={}
 # ---- Contact
 reset()
@@ -102,6 +104,7 @@ for l,n,r in [('Name','name',1),('Email','email',1),('Organisation (optional)','
 m=re.search(r'<div style="padding:26px 0;border-top:1.25px solid #0B2D4B"><p style="[^"]*">Address</p>.*?</p></div>',h,re.S)
 assert m and 'Corniche' in m.group(0)
 h=h[:m.start()]+h[m.end():]
+h=must(h,'hello@theredseainstitute.org','info@theredseainstitute.org')
 pages['contact']=h
 # ---- Register (event info from DB)
 h=chrome(body('Register'))
