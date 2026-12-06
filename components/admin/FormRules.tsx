@@ -16,6 +16,7 @@ export default function FormRules() {
       const checked = (n: string) => form.querySelectorAll(`input[name="${n}"]:checked`).length;
       const out: string[] = [];
       if (!val('title')) out.push('Title');
+      if (form.elements.namedItem('published_at') && intent !== 'submit' && !val('published_at')) out.push('Publication date and time');
       if (!val('summary')) out.push('Short Summary');
       if (!val('type')) out.push('Type');
       if (!val('programme')) out.push('Research Programme');

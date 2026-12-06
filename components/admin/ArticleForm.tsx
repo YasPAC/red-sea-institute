@@ -4,11 +4,12 @@ import FileField from './FileField';
 import DateTimeField from './DateTimeField';
 import ConfirmButton from './Confirm';
 import FormRules from './FormRules';
+import SaveButton from './SaveButton';
 import { ARTICLE_TYPES, REGIONS, TOPICS } from '@/lib/util';
 import { PROGRAMMES } from '@/lib/programmes';
 import type { Article } from '@/lib/types';
 
-export default function ArticleForm({ a, experts, authorIds = [], isEditor = true, readOnly = false, collab }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig }) {
+export default function ArticleForm({ a, experts, authorIds = [], isEditor = true, readOnly = false, collab, notice }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig; notice?: { kind: 'ok' | 'err'; text: string } }) {
   const Check = ({ name, vals, sel }: { name: string; vals: string[]; sel: string[] }) => (
     <div className="checks">{vals.map((v) => <label key={v}><input type="checkbox" name={name} value={v} defaultChecked={sel.includes(v)} />{v}</label>)}</div>);
   const R = () => <span className="req" aria-hidden> *</span>;
@@ -64,7 +65,7 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
               <option value="draft">Draft (not on the website)</option><option value="published">Published (live now)</option><option value="scheduled">Scheduled (goes live at the date below)</option>
               {a?.status === 'in_review' && <option value="in_review">Submitted (waiting for approval)</option>}
               {a?.status === 'changes_requested' && <option value="changes_requested">Changes Requested (with the author)</option>}</select></div>
-          <DateTimeField name="published_at" label="Publication date and time (your local time)" initial={a?.published_at} />
+          <DateTimeField name="published_at" label="Publication date and time (your local time) *" initial={a?.published_at} />
         </div>
         <label className="feature-box"><input type="checkbox" name="featured" defaultChecked={a?.featured} /><span>Feature this on the home page <em>(replaces the current featured article)</em></span></label>
         {a?.status === 'in_review' && (
@@ -79,12 +80,13 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
       </fieldset>
 
       <div className="sticky-save">
+        {notice && <div className={`bar-note ${notice.kind}`} role={notice.kind === 'err' ? 'alert' : 'status'}>{notice.text}</div>}
         {isEditor && a?.status === 'in_review' ? (<>
           <button className="btn orange" name="intent" value="approve">Approve and Publish</button>
           <button className="btn ghost" name="intent" value="sendback">Send Back</button>
           <button className="btn ghost" name="intent" value="save">Save</button>
         </>) : isEditor ? (
-          <button className="btn" name="intent" value="save">Save</button>
+          <SaveButton />
         ) : readOnly ? (
           <span className="muted">Submitted. It is with your editor.</span>
         ) : (<>

@@ -87,6 +87,7 @@ export async function saveArticle(fd: FormData) {
 
   if (intent === 'submit' || intent === 'approve' || (intent === 'save' && ['scheduled', 'published'].includes(status))) {
     const need: string[] = [];
+    if (isEditor && !s(fd, 'published_at')) need.push('Publication date and time');
     if (!s(fd, 'summary')) need.push('Short Summary');
     if (!s(fd, 'type')) need.push('Type');
     if (!s(fd, 'programme')) need.push('Research Programme');
@@ -124,7 +125,7 @@ export async function saveArticle(fd: FormData) {
   refresh();
   const msg = status === 'published' ? 'Published and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.'
     : status === 'in_review' ? 'Submitted. Your editor will take it from here.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
-  if (!isEditor && status === 'in_review') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
+  if (!isEditor && status === 'in_review') back(`/admin/articles/${articleId}`, msg, 'saved');
   if (intent === 'sendback') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
   back(`/admin/articles/${articleId}`, msg, 'saved');
 }

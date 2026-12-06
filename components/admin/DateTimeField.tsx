@@ -14,6 +14,7 @@ export default function DateTimeField({ name, label, initial, required }: { name
     <div>
       <label htmlFor={name + '_l'}>{label}</label>
       <input id={name + '_l'} type="datetime-local" className="field" value={v} required={required} onChange={(e) => setV(e.target.value)} />
+      <button type="button" className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => { const d = new Date(); const p = (n: number) => String(n).padStart(2, '0'); setV(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`); }}>Set to Now</button>
       <input type="hidden" name={name} value={v ? new Date(v).toISOString() : ''} />
     </div>
   );
