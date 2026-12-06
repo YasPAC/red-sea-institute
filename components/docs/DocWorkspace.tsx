@@ -11,6 +11,8 @@ import * as Y from 'yjs';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { SupabaseProvider, b64, unb64, type CollabStatus } from '@/lib/collab/provider';
 import { docExtensions } from '@/lib/docs/extensions';
+import { GrammarCheck, type GramPick } from '@/lib/grammar/extension';
+import { GrammarMenu, GrammarToggle } from '@/components/admin/GrammarMenu';
 import { applyBlock } from '@/lib/editorActions';
 import SelectionMenu from '@/components/admin/SelectionMenu';
 import { documentToArticle } from '@/app/admin/doc-actions';
@@ -116,8 +118,9 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + text.length)));
   };
 
+  const [gpick, setGpick] = useState<GramPick | null>(null);
   const editor = useEditor({
-    extensions: [...docExtensions(), Collaboration.configure({ document: shared.ydoc }), CollaborationCursor.configure({ provider: shared.provider, user: { name: me.name, color: me.color } })],
+    extensions: [...docExtensions(), Collaboration.configure({ document: shared.ydoc }), CollaborationCursor.configure({ provider: shared.provider, user: { name: me.name, color: me.color } }), GrammarCheck.configure({ onPick: setGpick })],
     editable: !readOnly,
     immediatelyRender: false,
     editorProps: {
@@ -373,6 +376,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         <div className="dw-toolbar" role="toolbar" aria-label="Formatting">
           <TB off={readOnly} label="Undo" run={() => editor.chain().focus().undo().run()}>↶</TB>
           <TB off={readOnly} label="Redo" run={() => editor.chain().focus().redo().run()}>↷</TB>
+          <GrammarToggle editor={editor} className="dw-gram" />
           <span className="sep" />
           <select className="dw-style" aria-label="Text style" disabled={readOnly}
             value={editor.isActive('heading', { level: 1 }) ? '1' : editor.isActive('heading', { level: 2 }) ? '2' : 'p'}
@@ -394,6 +398,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         </div>
         {msg && <div className="dw-hint err">{msg}</div>}
         <div className="dw-page"><EditorContent editor={editor} /></div>
+        <GrammarMenu editor={editor} pick={gpick} onClose={() => setGpick(null)} />
         {!readOnly && <SelectionMenu editor={editor} onLink={link} extra={[{ label: 'Comment', run: startComment }]} />}</main>
 
         <div className="dw-sidecol"><div className="dw-side">

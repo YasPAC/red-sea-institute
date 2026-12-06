@@ -1,6 +1,8 @@
 'use client';
 import { applyBlock } from '@/lib/editorActions';
 import SelectionMenu from './SelectionMenu';
+import { GrammarCheck, type GramPick } from '@/lib/grammar/extension';
+import { GrammarMenu, GrammarToggle } from './GrammarMenu';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -48,11 +50,12 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
     return () => { window.removeEventListener('beforeunload', leave); provider.awareness.off('change', upd); provider.destroy(); };
   }, [shared]);
 
+  const [pick, setPick] = useState<GramPick | null>(null);
   const editor = useEditor({
     extensions: shared
       ? [StarterKit.configure({ history: false, heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image,
-         Collaboration.configure({ document: shared.doc }), CollaborationCursor.configure({ provider: shared.provider, user: collab!.user })]
-      : [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image],
+         Collaboration.configure({ document: shared.doc }), CollaborationCursor.configure({ provider: shared.provider, user: collab!.user }), GrammarCheck.configure({ onPick: setPick })]
+      : [StarterKit.configure({ heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image, GrammarCheck.configure({ onPick: setPick })],
     ...(shared ? {} : { content: initial }),
     editable: !readOnly,
     immediatelyRender: false,
@@ -102,10 +105,12 @@ export default function RichEditor({ name, initial = '', readOnly = false, colla
         <B label="Insert Image" run={() => file.current?.click()}>{busy ? 'Uploading…' : 'Image'}</B>
         <B label="Undo" run={() => editor.chain().focus().undo().run()}>↶</B>
         <B label="Redo" run={() => editor.chain().focus().redo().run()}>↷</B>
+        <GrammarToggle editor={editor} />
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
       </div>}
       <EditorContent editor={editor} />
       {!readOnly && <SelectionMenu editor={editor} onLink={link} />}
+      <GrammarMenu editor={editor} pick={pick} onClose={() => setPick(null)} />
       <input type="hidden" name={name} value={html} />
     </div>
   );
