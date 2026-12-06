@@ -53,6 +53,10 @@ pages['register']=reg_t
 # ---- static research / about pages
 for f,k in [('Research','research'),('Geopolitics','geopolitical-competition'),('MaritimeSecurity','maritime-security'),('Geoeconomics','geoeconomics'),('Climate','climate-resilience'),('WhoWeAre','about'),('MissionVision','mission-vision'),('CoreValues','core-values')]:
     pages[k]=chrome(body(f))
+    if k=='about':
+        o="The Institute approaches the Red Sea as a connected strategic space, while recognising the distinct interests, priorities and agency of the states and societies that surround it."
+        assert o in pages[k]
+        pages[k]=pages[k].replace(o,"The Institute recognises the Red Sea as a connected strategic space, shaped by the interests, priorities and decisions of the states and societies that surround it.")
     if k in PROG: pages[k]=programme(pages[k],**PROG[k])
     if k=='research':
         h=pages[k]
