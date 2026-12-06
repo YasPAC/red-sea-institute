@@ -316,3 +316,6 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .adm-nav a{width:100%}
 .adm aside img{margin-left:8px}
 .adm aside .adm-nav a{display:flex;justify-content:space-between}
+
+.adm .checks label:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff}
+.adm .checks label:has(input:checked) input{accent-color:#fff}
