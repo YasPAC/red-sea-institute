@@ -350,7 +350,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
   return (
     <div className="dw">
       <header className="dw-top">
-        <a className="dw-back" href="/admin/documents" aria-label="Back to Word Documents">← Word Documents</a>
+        <a className="dw-back" href="/admin/documents" aria-label="Back to Word Document">← Word Document</a>
         <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Word Document title" />
         <div className="dw-right">
           <GrammarToggle editor={editor} className="dw-gram" />

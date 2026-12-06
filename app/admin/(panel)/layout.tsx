@@ -30,7 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'in_review').then((r) => r.count ?? 0),
     ]);
     items = [
-      { label: 'Dashboard', href: '/admin' }, { label: 'Articles', href: '/admin/articles', badge: review }, { label: 'Word Documents', href: '/admin/documents' },
+      { label: 'Dashboard', href: '/admin' }, { label: 'Articles', href: '/admin/articles', badge: review }, { label: 'Word Document', href: '/admin/documents' },
       { label: 'Take Five Videos', href: '/admin/videos' }, { label: 'Experts and Staff', href: '/admin/experts' },
       { label: 'Events', href: '/admin/events' }, { label: 'Registrations', href: '/admin/registrations', badge: regs },
       { label: 'Subscribers', href: '/admin/subscribers', badge: subs }, { label: 'Messages', href: '/admin/messages', badge: msgs },
@@ -38,7 +38,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ];
   } else {
     const back = await sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'changes_requested').then((r) => r.count ?? 0);
-    items = [{ label: 'Dashboard', href: '/admin' }, { label: 'My Articles', href: '/admin/articles', badge: back }, { label: 'Word Documents', href: '/admin/documents' }, { label: 'My Account', href: '/admin/account' }];
+    items = [{ label: 'Dashboard', href: '/admin' }, { label: 'My Articles', href: '/admin/articles', badge: back }, { label: 'Word Document', href: '/admin/documents' }, { label: 'My Account', href: '/admin/account' }];
   }
   return (
     <div className="adm">

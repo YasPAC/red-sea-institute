@@ -5,7 +5,7 @@ import { createDocument, deleteDocument } from '../../doc-actions';
 import ConfirmButton from '@/components/admin/Confirm';
 import { fmtDate } from '@/lib/util';
 
-export const metadata = { title: 'Word Documents' };
+export const metadata = { title: 'Word Document' };
 export default async function Documents({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const sp = await searchParams;
   const { sb, user } = await getMe();
@@ -17,7 +17,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
   const who = (id: string) => { const p = people?.find((x) => x.id === id); return id === user.id ? 'You' : p?.full_name || p?.email || 'Someone'; };
   return (<>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 20 }}>
-      <h1>Word Documents</h1>
+      <h1>Word Document</h1>
       <form action={createDocument} className="inline-form"><TitleInput /><button className="btn">New Word Document</button></form>
     </div>
     {sp.error && <div className="note err">{sp.error}</div>}
