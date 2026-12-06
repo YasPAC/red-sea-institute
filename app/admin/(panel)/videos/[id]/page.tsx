@@ -5,7 +5,7 @@ import DateTimeField from '@/components/admin/DateTimeField';
 import ConfirmButton from '@/components/admin/Confirm';
 import VideoPlayer from '@/components/VideoPlayer';
 
-export const metadata = { title: 'Edit video' };
+export const metadata = { title: 'Edit Video' };
 export default async function EditVideo({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
   const { id } = await params; const sp = await searchParams;
   const sb = await supabaseServer();
@@ -28,6 +28,6 @@ export default async function EditVideo({ params, searchParams }: { params: Prom
       </div>
       <div><button className="btn">Save</button></div>
     </form>
-    <form action={deleteVideo}><input type="hidden" name="id" value={v.id} /><ConfirmButton message="Delete this video permanently?">Delete video</ConfirmButton></form>
+    <form action={deleteVideo}><input type="hidden" name="id" value={v.id} /><ConfirmButton message="Delete this video permanently?">Delete Video</ConfirmButton></form>
   </>);
 }

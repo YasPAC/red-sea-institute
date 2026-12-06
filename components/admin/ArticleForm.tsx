@@ -16,14 +16,14 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
       {a?.id && <input type="hidden" name="id" value={a.id} />}
       <div className="panel form">
         <div><label htmlFor="title">Title</label><input id="title" name="title" className="field" defaultValue={a?.title} required style={{ fontSize: 22 }} /></div>
-        <div><label htmlFor="summary">Short summary (shown in lists and on the home page)</label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
+        <div><label htmlFor="summary">Short Summary (shown in lists and on the home page)</label><textarea id="summary" name="summary" className="field" rows={3} defaultValue={a?.summary ?? ''} /></div>
         <div className="two">
-          <div><label htmlFor="type">Type</label><select id="type" name="type" className="field" defaultValue={a?.type ?? 'Commentary'}>{ARTICLE_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
-          <div><label htmlFor="programme">Research programme</label><select id="programme" name="programme" className="field" defaultValue={a?.programme ?? ''}><option value="">None</option>{PROGRAMMES.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></div>
+          <div><label htmlFor="type">Type</label><select id="type" name="type" className="field" defaultValue={a?.type ?? 'Commentary'}>{ARTICLE_TYPES.map((t) => <option key={t} value={t}>{t.toUpperCase()}</option>)}</select></div>
+          <div><label htmlFor="programme">Research Programme</label><select id="programme" name="programme" className="field" defaultValue={a?.programme ?? ''}><option value="">None</option>{PROGRAMMES.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}</select></div>
         </div>
         <div className="two">
-          <div><label htmlFor="section">Series label (optional, e.g. Red Sea Briefing)</label><input id="section" name="section" className="field" defaultValue={a?.section ?? ''} /></div>
-          <div><label htmlFor="slug">Web address (leave empty to create from the title)</label><input id="slug" name="slug" className="field" defaultValue={a?.slug ?? ''} /></div>
+          <div><label htmlFor="section">Series Label (optional, e.g. Red Sea Briefing)</label><input id="section" name="section" className="field" defaultValue={a?.section ?? ''} /></div>
+          <div><label htmlFor="slug">Web Address (leave empty to create from the title)</label><input id="slug" name="slug" className="field" defaultValue={a?.slug ?? ''} /></div>
         </div>
       </div>
 
@@ -36,9 +36,9 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
 
       <div className="panel form">
         <FileField name="hero_image_url" label="Main image" initial={a?.hero_image_url} folder="articles" />
-        <div><label htmlFor="hero_caption">Image caption and credit</label><input id="hero_caption" name="hero_caption" className="field" defaultValue={a?.hero_caption ?? ''} /></div>
-        <div><label htmlFor="key_takeaways">Key takeaways (one per line, optional)</label><textarea id="key_takeaways" name="key_takeaways" className="field" rows={4} defaultValue={a?.key_takeaways?.join('\n')} /></div>
-        <div><label>Article text</label><RichEditor name="body_html" initial={a?.body_html ?? ''} /></div>
+        <div><label htmlFor="hero_caption">Image Caption and Credit</label><input id="hero_caption" name="hero_caption" className="field" defaultValue={a?.hero_caption ?? ''} /></div>
+        <div><label htmlFor="key_takeaways">Key Takeaways (one per line, optional)</label><textarea id="key_takeaways" name="key_takeaways" className="field" rows={4} defaultValue={a?.key_takeaways?.join('\n')} /></div>
+        <div><label>Article Text</label><RichEditor name="body_html" initial={a?.body_html ?? ''} /></div>
         <FileField name="pdf_url" label="PDF download (optional)" initial={a?.pdf_url} accept="application/pdf" folder="pdf" />
       </div>
 
@@ -63,7 +63,7 @@ export default function ArticleForm({ a, experts, authorIds = [] }: { a?: Partia
         {a?.id && a.status === 'published' && <a className="btn ghost" href={`/publications/${a.slug}`} target="_blank">View on website ↗</a>}
       </div>
     </form>
-      {a?.id && <form action={deleteArticle} style={{ marginTop: 30 }}><input type="hidden" name="id" value={a.id} /><ConfirmButton message="Delete this article permanently?">Delete article</ConfirmButton></form>}
+      {a?.id && <form action={deleteArticle} style={{ marginTop: 30 }}><input type="hidden" name="id" value={a.id} /><ConfirmButton message="Delete this article permanently?">Delete Article</ConfirmButton></form>}
     </>
   );
 }

@@ -20,7 +20,7 @@ reset()
 h=chrome(body('Article'))
 R=[]
 b0=h.index('<span><a href="Main.dc.html" style="color:#4A5A6A">Analysis</a>'); b1=h.index('</span>',b0)+7
-R.append((b0,b1,X("""'<span><a href="/publications" style="color:#4A5A6A">' + esc(a.type) + '</a>' + (a.section ? ' › <a href="/publications" style="color:#4A5A6A">' + esc(a.section) + '</a>' : '') + ' › ' + esc(a.title) + '</span>'""")))
+R.append((b0,b1,X("""'<span><a href="/publications" style="color:#4A5A6A;text-transform:uppercase;letter-spacing:.08em;font-weight:600">' + esc(a.type) + '</a>' + (a.section ? ' › <a href="/publications" style="color:#4A5A6A">' + esc(a.section) + '</a>' : '') + ' › ' + esc(a.title) + '</span>'""")))
 # h1
 t0=h.index('<h1 '); t1=h.index('</h1>')
 h1=h[t0:t1]; R.append((t0,t1,re.sub(r'>[^<]*$','>'+X('esc(a.title)'),h1)))

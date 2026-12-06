@@ -241,3 +241,33 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .filters.five{grid-template-columns:repeat(5,1fr)}
 @media (max-width:1000px){.filters.five{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.filters.five{grid-template-columns:1fr}}
+
+/* ───────── admin: match the public site's look ───────── */
+.adm{background:var(--paper)}
+.adm aside{background:var(--navy);border-right:4px solid var(--orange)}
+.adm aside a{font-size:15px;border-left:3px solid transparent;transition:background .2s,border-color .2s}
+.adm aside a:hover{border-left-color:var(--orange);background:rgba(255,255,255,.08)}
+.adm h1{font-family:var(--sans);font-weight:500;letter-spacing:-.015em;font-size:34px;color:var(--navy);padding-bottom:14px;position:relative;margin-bottom:22px}
+.adm h1::after{content:"";position:absolute;left:0;bottom:0;width:48px;height:3px;background:var(--orange)}
+.adm h2,.adm h3{font-family:var(--sans);font-weight:500;color:var(--navy)}
+.adm .panel{border:1px solid var(--line);border-top:3px solid var(--navy);box-shadow:none}
+.adm .panel h2,.adm .panel h3{font-family:var(--tag);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:14px}
+.adm .form label{font-family:var(--tag);font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--navy)}
+.adm .field{border:1px solid #b9bcb8;border-radius:0;background:#fff;transition:border-color .2s}
+.adm .field:hover{border-color:var(--navy)}
+.adm .field:focus{outline:3px solid var(--orange);outline-offset:-1px;border-color:var(--orange)}
+.adm .btn{font-family:var(--sans);font-weight:600;border-radius:0}
+.adm .btn.ghost{background:transparent}
+.adm .tbl{border:1px solid var(--line);border-top:3px solid var(--navy)}
+.adm .tbl th{font-family:var(--tag);font-weight:600;font-size:11px;letter-spacing:.1em;color:var(--navy);background:#fff;border-bottom:2px solid var(--line)}
+.adm .tbl tr:hover td{background:var(--paper)}
+.adm .tbl a{font-weight:600;color:var(--navy)}
+.adm .tbl a:hover{color:var(--orange)}
+.adm .pill{font-family:var(--tag);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:0}
+.adm .hint{font-family:var(--serif);font-size:13px}
+.adm .note{border-radius:0}
+.adm .toolbar,.adm .tiptap{border-radius:0}
+.adm .toolbar button{font-family:var(--sans);border-radius:0}
+.adm .sticky-save{border-top:3px solid var(--navy)}
+.login-box{border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:0}
+.login-box h1{font-family:var(--sans);font-weight:500;color:var(--navy)}

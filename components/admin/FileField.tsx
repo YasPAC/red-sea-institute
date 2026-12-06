@@ -26,7 +26,7 @@ export default function FileField({ name, label, initial = '', accept = 'image/*
       {url && (isImg
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={url} alt="" style={{ maxWidth: 220, maxHeight: 160, marginBottom: 8, border: '1px solid #ddd' }} />
-        : <p style={{ marginBottom: 8 }}><a href={url} target="_blank" rel="noopener">View uploaded file</a></p>)}
+        : <p style={{ marginBottom: 8 }}><a href={url} target="_blank" rel="noopener">View Uploaded File</a></p>)}
       <input type="file" accept={accept} onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
       {busy && <span className="hint"> Uploading…</span>}
       {url && <button type="button" className="btn ghost sm" style={{ marginLeft: 10 }} onClick={() => setUrl('')}>Remove</button>}

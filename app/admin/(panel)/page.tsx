@@ -16,15 +16,15 @@ export default async function Dashboard() {
       <h1>Welcome</h1>
       <p className="muted">Everything you publish here appears on the website automatically.</p>
       <div style={{ display: 'flex', gap: 12, margin: '22px 0', flexWrap: 'wrap' }}>
-        <Link className="btn" href="/admin/articles/new">Write an article</Link>
-        <Link className="btn ghost" href="/admin/videos/new">Upload a Take Five video</Link>
-        <Link className="btn ghost" href="/admin/events/new">Add an event</Link>
-        <Link className="btn ghost" href="/admin/experts/new">Add an expert</Link>
+        <Link className="btn" href="/admin/articles/new">Write an Article</Link>
+        <Link className="btn ghost" href="/admin/videos/new">Upload a Take Five Video</Link>
+        <Link className="btn ghost" href="/admin/events/new">Add an Event</Link>
+        <Link className="btn ghost" href="/admin/experts/new">Add an Expert</Link>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 16 }}>
-        <Tile n={pub} l="Published articles" h="/admin/articles" /><Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
+        <Tile n={pub} l="Published Articles" h="/admin/articles" /><Tile n={drafts} l="Drafts" h="/admin/articles" /><Tile n={sched} l="Scheduled" h="/admin/articles" />
         <Tile n={experts} l="Experts and Staff" h="/admin/experts" /><Tile n={events} l="Events" h="/admin/events" /><Tile n={vids} l="Videos" h="/admin/videos" />
-        <Tile n={msgs} l="Unhandled messages" h="/admin/messages" /><Tile n={subs} l="Subscribers" h="/admin/subscribers" />
+        <Tile n={msgs} l="Unhandled Messages" h="/admin/messages" /><Tile n={subs} l="Subscribers" h="/admin/subscribers" />
       </div>
     </>
   );
