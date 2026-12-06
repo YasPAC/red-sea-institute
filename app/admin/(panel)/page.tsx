@@ -15,9 +15,6 @@ export default async function Dashboard() {
   const ids = rows.filter((r) => Number(r.views_30d) > 0).sort((a, b) => Number(b.views_30d) - Number(a.views_30d)).slice(0, 5).map((r) => r.article_id);
   const { data: top } = ids.length ? await sb.from('articles').select('id,title').in('id', ids) : { data: [] as any[] };
   const topRows = ids.map((id) => ({ id, title: top?.find((t: any) => t.id === id)?.title ?? '', ...rows.find((r) => r.article_id === id) }));
-  const { data: geo } = await sb.rpc('reads_by_country', { days: 30 });
-  const nm = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
-  const country = (c: string) => (c === 'Unknown' ? 'Unknown' : nm?.of(c) ?? c);
   const sum = (k: string) => rows.reduce((n, r) => n + Number(r[k] ?? 0), 0);
   const Tile = ({ n, l, h }: { n: number; l: string; h: string }) => (<Link href={h} className="panel" style={{ margin: 0, display: 'block' }}><div style={{ fontSize: 34, fontWeight: 500 }}>{n}</div><div className="muted">{l}</div></Link>);
   return (
@@ -37,16 +34,10 @@ export default async function Dashboard() {
       </div>
       <div className="panel" style={{ marginTop: 24 }}>
         <h2>Most Read in the Last 30 Days</h2>
-        <p className="muted" style={{ marginBottom: 12 }}>{sum('views')} reads and {sum('shares')} shares in total, all articles.</p>
+        <p className="muted" style={{ marginBottom: 12 }}>{sum('views')} reads and {sum('shares')} shares in total. Click an article to see countries and share channels.</p>
         {topRows.length ? (<table className="tbl"><thead><tr><th>Article</th><th>Last 7 Days</th><th>Last 30 Days</th><th>All Time</th><th>Shares</th></tr></thead><tbody>
           {topRows.map((r: any) => (<tr key={r.id}><td><Link href={`/admin/articles/${r.id}`}>{r.title}</Link></td><td>{Number(r.views_7d)}</td><td>{Number(r.views_30d)}</td><td>{Number(r.views)}</td><td>{Number(r.shares)}</td></tr>))}</tbody></table>)
           : <p className="muted">No reads yet. They appear here once visitors open your articles.</p>}
-      </div>
-      <div className="panel">
-        <h2>Where Readers Are (Last 30 Days)</h2>
-        {geo?.length ? (<table className="tbl"><thead><tr><th>Country</th><th>Reads</th><th>Shares</th></tr></thead><tbody>
-          {geo.map((g: any) => (<tr key={g.country}><td>{country(g.country)}</td><td>{Number(g.reads)}</td><td>{Number(g.shares)}</td></tr>))}</tbody></table>)
-          : <p className="muted">No data yet.</p>}
       </div>
     </>
   );

@@ -331,3 +331,15 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .speaker-actions .btn{min-width:84px}
 .speaker-actions .btn:disabled{opacity:.35;cursor:default}
 @media (max-width:640px){.speaker-row{flex-wrap:wrap}.speaker-actions{flex-direction:row}}
+
+.adm details.stats{padding:0}
+.adm details.stats summary{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;padding:18px 26px;cursor:pointer;list-style:none;color:var(--navy)}
+.adm details.stats summary::-webkit-details-marker{display:none}
+.adm details.stats summary::before{content:"▸";margin-right:10px;color:#2F6F8F}
+.adm details.stats[open] summary::before{content:"▾"}
+.adm details.stats summary b{flex:1;font-family:var(--tag);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+.adm details.stats summary span{color:var(--muted);font-size:14px}
+.adm .stats-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;padding:4px 26px 8px}
+.adm .stats-grid h3{font-size:16px;margin-bottom:10px}
+.adm details.stats .hint{padding:0 26px 18px}
+@media (max-width:860px){.adm .stats-grid{grid-template-columns:1fr}}
