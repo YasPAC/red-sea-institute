@@ -17,14 +17,17 @@ export class SupabaseProvider {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private dirty = false;
 
-  constructor(public doc: Y.Doc, public articleId: string) {
+  /** Called when another person's comment or suggestion list may have changed. */
+  onPing: () => void = () => {};
+
+  constructor(public doc: Y.Doc, public articleId: string, private opts: { topic?: string; table?: string; column?: string; readOnly?: boolean } = {}) {
     this.awareness = new Awareness(doc);
     doc.on('update', this.onDocUpdate);
     this.awareness.on('update', this.onAwareness);
   }
 
   private set(s: CollabStatus) { this.status = s; this.onStatus(s); }
-  private send(event: string, payload: Record<string, string>) { this.channel?.send({ type: 'broadcast', event, payload }); }
+  send(event: string, payload: Record<string, string>) { if (this.opts.readOnly) return; this.channel?.send({ type: 'broadcast', event, payload }); }
 
   private onDocUpdate = (update: Uint8Array, origin: unknown) => {
     if (origin === this) return;
@@ -42,10 +45,11 @@ export class SupabaseProvider {
   async connect() {
     const sb = supabaseBrowser();
     await sb.realtime.setAuth();
-    const ch = sb.channel(`article:${this.articleId}`, { config: { private: true, broadcast: { self: false } } });
+    const ch = sb.channel(this.opts.topic ?? `article:${this.articleId}`, { config: { private: true, broadcast: { self: false } } });
     this.channel = ch;
     ch.on('broadcast', { event: 'u' }, ({ payload }) => Y.applyUpdate(this.doc, unb64(payload.u), this))
       .on('broadcast', { event: 'a' }, ({ payload }) => applyAwarenessUpdate(this.awareness, unb64(payload.a), this))
+      .on('broadcast', { event: 'c' }, () => this.onPing())
       .on('broadcast', { event: 'hello' }, ({ payload }) => {
         // someone just opened the article: send them whatever they are missing, and who is here
         this.send('u', { u: b64(Y.encodeStateAsUpdate(this.doc, unb64(payload.sv))) });
@@ -62,12 +66,13 @@ export class SupabaseProvider {
 
   /** Writes the shared document to the database, merging with whatever is already there so nobody's work is overwritten. */
   async save() {
-    if (!this.dirty) return;
+    if (!this.dirty || this.opts.readOnly) return;
     this.dirty = false;
     const sb = supabaseBrowser();
-    const { data } = await sb.from('article_docs').select('state').eq('article_id', this.articleId).maybeSingle();
+    const table = this.opts.table ?? 'article_docs'; const col = this.opts.column ?? 'article_id';
+    const { data } = await sb.from(table).select('state').eq(col, this.articleId).maybeSingle();
     if (data?.state) Y.applyUpdate(this.doc, unb64(data.state), this);
-    await sb.from('article_docs').upsert({ article_id: this.articleId, state: b64(Y.encodeStateAsUpdate(this.doc)), updated_at: new Date().toISOString() });
+    await sb.from(table).upsert({ [col]: this.articleId, state: b64(Y.encodeStateAsUpdate(this.doc)), updated_at: new Date().toISOString() });
   }
 
   async destroy() {

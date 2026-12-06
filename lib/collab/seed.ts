@@ -10,8 +10,7 @@ import * as Y from 'yjs';
 export const articleExtensions = () => [StarterKit.configure({ history: false, heading: { levels: [2, 3] } }), Link.configure({ openOnClick: false }), Image];
 
 /** Turns an article's saved HTML into the starting state of the shared document (base64). Server only. */
-export function htmlToDocState(html: string): string {
-  const ext = articleExtensions();
+export function htmlToDocState(html: string, ext: ReturnType<typeof articleExtensions> = articleExtensions()): string {
   const json = generateJSON(html && html.trim() ? html : '<p></p>', ext);
   const doc = prosemirrorJSONToYDoc(getSchema(ext), json, 'default');
   return Buffer.from(Y.encodeStateAsUpdate(doc)).toString('base64');

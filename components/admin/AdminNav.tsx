@@ -10,7 +10,7 @@ export default function AdminNav({ items, contributor = false }: { items: NavIte
   const router = useRouter();
   // After moving to another page, re-read the counts so the badges stay current.
   // contributors only use articles, their dashboard and their account
-  useEffect(() => { if (contributor && !/^\/admin(\/(articles|account).*)?$/.test(path)) router.replace('/admin'); }, [contributor, path, router]);
+  useEffect(() => { if (contributor && !/^\/admin(\/(articles|documents|account).*)?$/.test(path)) router.replace('/admin'); }, [contributor, path, router]);
   useEffect(() => { const t = setTimeout(() => router.refresh(), 400); return () => clearTimeout(t); }, [path, router]);
   return (
     <nav className="adm-nav">
