@@ -635,3 +635,7 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .cd-strip-sub b{display:block;font-weight:600;font-size:15px;line-height:1.4}
 .cd-strip-sub span{display:block;font-size:13px;margin-top:3px}
 .cd-strip-sub+.cd-strip-sub{margin-top:12px!important}
+/* buttons inside tables keep their own text colour */
+.adm .tbl a.btn{color:#fff}.adm .tbl a.btn:hover{color:#fff}
+.adm .tbl a.btn.ghost{color:var(--navy)}.adm .tbl a.btn.ghost:hover{color:#fff}
+.adm .tbl a.btn.orange{color:#fff}
