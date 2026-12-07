@@ -45,8 +45,8 @@ function eventsSection(list: any[], past: boolean): string {
   const lowerRow = n === 2 ? wideCard(list[1]) : n > 2 ? `<div style="display:flex;flex-wrap:wrap;gap:24px">${list.slice(1, n).map((x) => lowerCard(x, n === 3 ? 420 : 300)).join('')}</div>` : '';
   // One event keeps the original section: it fills the screen and the card sits in the middle.
   const secStyle = n === 1 ? 'background:#fff;min-height:clamp(560px,100vh,1000px);display:flex;align-items:center;' : 'background:#fff;';
-  const padStyle = n === 1 ? 'calc(clamp(24px,5vh,72px) + 16px) 40px calc(clamp(24px,5vh,72px) + 20px)' : '72px 40px 72px';
-  return `<section style="${secStyle}"><div style="box-sizing:border-box;width:100%;max-width:1280px;margin:0 auto;padding:${padStyle}"><div style="display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;margin-bottom:40px;padding:20px 0;border-top:4px solid #D45A1F;border-bottom:1px solid #0B2D4B"><h2 class="sh" style="margin:0;font-size:30px;line-height:1.12;font-weight:600;color:#0B2D4B">Upcoming Events</h2></div>${eventCard(list[0], past ? 'Past event' : 'Next event', true, past, !!lowerRow, n === 2)}${lowerRow}</div></section>`;
+  const padStyle = n === 1 ? 'calc(clamp(24px,5vh,72px) + 13px) 40px calc(clamp(24px,5vh,72px) + 20px)' : '72px 40px 72px';
+  return `<section style="${secStyle}"><div style="box-sizing:border-box;width:100%;max-width:1280px;margin:0 auto;padding:${padStyle}"><div style="display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;margin-bottom:43px;padding:20px 0;border-top:4px solid #D45A1F;border-bottom:1px solid #0B2D4B"><h2 class="sh" style="margin:0;font-size:30px;line-height:1.12;font-weight:600;color:#0B2D4B">Upcoming Events</h2></div>${eventCard(list[0], past ? 'Past event' : 'Next event', true, past, !!lowerRow, n === 2)}${lowerRow}</div></section>`;
 }
 
 const shortDate = (d?: string) => (d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
