@@ -1,10 +1,10 @@
-import { TIMEZONE_GROUPS, zoneName } from '@/lib/timezones';
 import { saveEvent, deleteEvent } from '@/app/admin/actions';
 import RichEditor from './RichEditor';
 import DateTimeField from './DateTimeField';
 import ConfirmButton from './Confirm';
 import SpeakersField from './SpeakersField';
 import FileField from './FileField';
+import ZoneLocationFields from './ZoneLocationFields';
 import type { EventRow } from '@/lib/types';
 
 const EVENT_TYPES = ['Forum', 'Conference', 'Webinar', 'Roundtable', 'Workshop', 'Seminar', 'Panel Discussion', 'Briefing', 'Book Launch', 'Report Launch'];
@@ -27,8 +27,7 @@ export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; p
             <DateTimeField name="ends_at" label="Ends (your local time)" initial={e?.ends_at} />
           </div>
           <div className="two">
-            <div><label htmlFor="timezone">Time Zone Shown on the Website</label><select id="timezone" name="timezone" className="field" defaultValue={e?.timezone ?? 'Africa/Djibouti'}>{e?.timezone && !TIMEZONE_GROUPS.some((g) => g.zones.includes(e.timezone as string)) && <option value={e.timezone}>{e.timezone}</option>}{TIMEZONE_GROUPS.map((g) => (<optgroup key={g.group} label={g.group}>{g.zones.map((z) => <option key={z} value={z}>{zoneName(z)}</option>)}</optgroup>))}</select></div>
-            <div><label htmlFor="location">Location</label><input id="location" name="location" className="field" defaultValue={e?.location ?? ''} /></div>
+            <ZoneLocationFields timezone={e?.timezone} location={e?.location} />
           </div>
           <FileField name="image_url" label="Event Photo" initial={e?.image_url} folder="events" hint="Shown on the website, large for the next event and across the top for the others. A wide photo works best." />
           <SpeakersField people={people} initial={e?.speakers} />
