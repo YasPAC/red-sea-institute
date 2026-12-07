@@ -79,7 +79,7 @@ export default function SpeakersField({ people, initial = [] }: { people: Person
         );
       })}
       {err && <p className="note err">{err}</p>}
-      {rows.length > 0 && rows.every((r) => r.name.trim()) && <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={add}>Add Another Speaker</button>}
+      {rows.length > 0 && rows.length < 10 && rows.every((r) => r.name.trim()) && <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={add}>Add Another Speaker</button>}
       <p className="hint">Pick people from Experts and Staff and their photo is used automatically. For anyone else, type their name and upload a photo.</p>
     </div>
   );

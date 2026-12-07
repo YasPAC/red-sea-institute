@@ -235,7 +235,7 @@ export async function saveEvent(fd: FormData) {
   await sb.from('event_speakers').delete().eq('event_id', eid);
   let parsed: any[] = [];
   try { parsed = JSON.parse(s(fd, 'speakers_json') || '[]'); } catch {}
-  const sp = (Array.isArray(parsed) ? parsed : []).filter((x) => x && String(x.name ?? '').trim()).map((x, position) => ({
+  const sp = (Array.isArray(parsed) ? parsed : []).filter((x) => x && String(x.name ?? '').trim()).slice(0, 10).map((x, position) => ({
     event_id: eid, expert_id: x.expert_id || null, name: String(x.name).trim(), title: x.title ? String(x.title).trim() : null,
     photo_url: x.expert_id ? null : x.photo_url || null, position,
   }));
