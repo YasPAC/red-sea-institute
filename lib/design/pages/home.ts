@@ -13,7 +13,7 @@ function speakersBlock(all: any[]): string {
   const list = all.slice(0, 10);
   if (!list.length) return '';
   const many = list.length > 4;
-  const one = (sp: any) => `<div style="display:flex;align-items:center;gap:12px${many ? ';min-width:0' : ''}"><div style="flex:none;width:${many ? 42 : 48}px;height:${many ? 42 : 48}px;border-radius:50%;background:#C9D3DC;overflow:hidden;display:flex;align-items:flex-end;justify-content:center">${sp.expert ? avatar(sp.expert) : avatar({ photo_url: sp.photo_url, name: sp.name })}</div><div${many ? ' style="min-width:0"' : ''}><p style="margin:0;font-size:15px;font-weight:600;color:#fff${many ? ';line-height:1.25' : ''}">${esc(sp.name)}</p><p style="margin:2px 0 0;font-size:13px;${many ? 'line-height:1.3;' : ''}color:#E8E8E3">${esc(sp.title)}</p></div></div>`;
+  const one = (sp: any) => `<div style="display:flex;align-items:center;gap:12px${many ? ';min-width:0' : ''}"><div style="flex:none;width:${many ? 42 : 48}px;height:${many ? 42 : 48}px;border-radius:50%;background:#C9D3DC;overflow:hidden;display:flex;align-items:flex-end;justify-content:center">${sp.expert ? avatar(sp.expert) : avatar({ photo_url: sp.photo_url, name: sp.name })}</div><div${many ? ' style="min-width:0"' : ''}><p style="margin:0;font-size:15px;font-weight:600;color:#fff${many ? ';line-height:1.25' : ''}">${sp.expert?.slug ? `<a href="/experts/${esc(sp.expert.slug)}" style="color:inherit">${esc(sp.name)}</a>` : esc(sp.name)}</p><p style="margin:2px 0 0;font-size:13px;${many ? 'line-height:1.3;' : ''}color:#E8E8E3">${esc(sp.title)}</p></div></div>`;
   return `<div><p style="${LBL};margin:0 0 ${many ? 12 : 14}px">Speakers${many ? ` (${list.length})` : ''}</p><div style="${many ? 'display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 28px' : 'display:flex;flex-wrap:wrap;gap:16px 32px'}">${list.map(one).join('')}</div></div>`;
 }
 
@@ -44,7 +44,7 @@ function eventsSection(list: any[], past: boolean): string {
   const n = past ? 1 : Math.min(list.length, 4);
   const lowerRow = n === 2 ? wideCard(list[1]) : n > 2 ? `<div style="display:flex;flex-wrap:wrap;gap:24px">${list.slice(1, n).map((x) => lowerCard(x, n === 3 ? 420 : 300)).join('')}</div>` : '';
   // One event keeps the original section: it fills the screen and the card sits in the middle.
-  const secStyle = n === 1 ? 'background:#fff;min-height:max(560px,calc(100vh - 68px));display:flex;align-items:center;' : 'background:#fff;';
+  const secStyle = n === 1 ? 'background:#fff;min-height:clamp(560px,100vh,1000px);display:flex;align-items:center;' : 'background:#fff;';
   const padStyle = n === 1 ? 'clamp(24px,5vh,72px) 40px clamp(24px,5vh,72px)' : '72px 40px 72px';
   return `<section style="${secStyle}"><div style="box-sizing:border-box;width:100%;max-width:1280px;margin:0 auto;padding:${padStyle}"><div style="display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;margin-bottom:54px;padding:20px 0;border-top:4px solid #D45A1F;border-bottom:1px solid #0B2D4B"><h2 class="sh" style="margin:0;font-size:30px;line-height:1.12;font-weight:600;color:#0B2D4B">Upcoming Events</h2></div>${eventCard(list[0], past ? 'Past event' : 'Next event', true, past, !!lowerRow, n === 2)}${lowerRow}</div></section>`;
 }
