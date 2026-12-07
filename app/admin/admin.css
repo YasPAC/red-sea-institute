@@ -666,3 +666,10 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .dl-page h3{margin:0 0 10px;font-size:17px;color:var(--navy)}.dl-page p{margin:0 0 10px}.dl-page p.li{padding-left:16px;position:relative}.dl-page p.li:before{content:'•';position:absolute;left:2px}
 .dl-comments{flex:1;min-width:220px}.dl-comments h3{font-size:16px;margin:0 0 6px;color:var(--navy)}
 .dl-comment{display:flex;gap:10px;padding:12px 0;border-top:1px solid #eef1f5}.dl-comment b{font-size:13px}.dl-comment b span{font-weight:400;color:var(--muted)}.dl-comment p{margin:2px 0 0;font-size:14px}
+.dl-newbtn{border-radius:99px;text-align:center;width:100%}
+.dl-modal{position:fixed;inset:0;background:rgba(11,45,75,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.dl-dialog{background:#fff;border-radius:20px;padding:26px;width:100%;max-width:440px;box-shadow:0 30px 60px -20px rgba(11,45,75,.6)}
+.dl-dialog h2{margin:0 0 6px;font-size:20px;color:var(--navy)}.dl-dialog p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.dl-dialog .field{width:100%;border-radius:12px;box-sizing:border-box}
+.dl-dialog-acts{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px}
+.dl-dialog-acts .btn{border-radius:99px;padding:10px 24px}.dl-cancel{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:10px 12px}.dl-cancel:hover{color:var(--navy)}

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import * as Y from 'yjs';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
-import TitleInput from '@/components/docs/TitleInput';
+import NewDocButton from '@/components/docs/NewDocButton';
 import { getMe } from '@/lib/roles';
-import { createDocument, deleteDocument } from '../../doc-actions';
+import { deleteDocument } from '../../doc-actions';
 import ConfirmButton from '@/components/admin/Confirm';
 import { fmtDate } from '@/lib/util';
 
@@ -48,7 +48,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
   return (<div className="dl">
     <div className="dl-left">
       <h1>Word Documents</h1>
-      <form action={createDocument} className="dl-new"><TitleInput /><button className="btn orange">+ New Word Document</button></form>
+      <NewDocButton />
       {sp.error && <div className="note err">{sp.error}</div>}
       <div className="dl-list">
         {list.map((d) => (<Link key={d.id} href={`/admin/documents?open=${d.id}`} className={`dl-item${cur?.id === d.id ? ' on' : ''}`}>
