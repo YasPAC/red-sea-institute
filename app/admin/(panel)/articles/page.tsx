@@ -13,11 +13,12 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const who = (id: string | null) => { const p = people?.find((x) => x.id === id); return p ? p.full_name || p.email : ''; };
   const review = (data ?? []).filter((a) => a.status === 'in_review');
   const [{ data: docs }, { data: mem }] = await Promise.all([
-    sb.from('documents').select('id,title,owner_id,updated_at,article_id').order('updated_at', { ascending: false }),
+    sb.from('documents').select('id,title,owner_id,updated_at,article_id,from_article_id').order('updated_at', { ascending: false }),
     sb.from('document_members').select('document_id,user_id').eq('user_id', user.id),
   ]);
   const memIds = new Set((mem ?? []).map((m: any) => m.document_id));
   const myDocs = (docs ?? []).filter((d: any) => !d.article_id && (d.owner_id === user.id || memIds.has(d.id)));
+  const docFor = (aid: string) => (docs ?? []).find((d: any) => d.from_article_id === aid)?.id as string | undefined;
   const isMine = (a: any) => a.created_by === user.id && ['draft', 'changes_requested'].includes(a.status);
   const myDrafts = (data ?? []).filter(isMine);
   const rest = (data ?? []).filter((a) => !isMine(a));
@@ -34,7 +35,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
             {myDrafts.map((a) => (<tr key={a.id}>
               <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title || 'Untitled'}</Link><div className="muted" style={{ fontSize: 13 }}>Article · {a.type}</div></td>
               <td><Pill s={a.status} /></td>
-              <td><div className="row-actions"><Link className="btn sm" href={`/admin/articles/${a.id}`}>Continue</Link></div></td></tr>))}
+              <td><div className="row-actions"><Link className="btn sm" href={a.status === 'changes_requested' && docFor(a.id) ? `/admin/documents/${docFor(a.id)}` : `/admin/articles/${a.id}`}>{a.status === 'changes_requested' && docFor(a.id) ? 'Open Word Document' : 'Continue'}</Link></div></td></tr>))}
             {myDocs.map((d: any) => (<tr key={d.id}>
               <td><Link href={`/admin/documents/${d.id}`} style={{ fontWeight: 600 }}>{d.title}</Link><div className="muted" style={{ fontSize: 13 }}>Word Document · {d.owner_id === user.id ? 'created by you' : `co-writing with ${who(d.owner_id) || 'a colleague'}`} · edited {fmtDate(d.updated_at)}</div></td>
               <td><span className="pill">Word Document</span></td>

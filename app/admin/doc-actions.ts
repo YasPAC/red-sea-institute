@@ -5,6 +5,7 @@ import { getMe } from '@/lib/roles';
 import { htmlToDocState } from '@/lib/collab/seed';
 import { docExtensions } from '@/lib/docs/extensions';
 import { cleanHtml, slugify } from '@/lib/util';
+import { ensureArticleDocument, htmlToArticle } from '@/lib/docs/fromArticle';
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? '').trim();
 
@@ -39,12 +40,32 @@ export async function unshareDocument(fd: FormData) {
   revalidatePath(`/admin/documents/${document_id}`);
 }
 
+/** Editors: open an article as a shared Word Document with the writer. */
+export async function articleToDocument(fd: FormData) {
+  const { sb, user, isEditor } = await getMe();
+  const aid = s(fd, 'id');
+  if (!isEditor || !aid) redirect('/admin/articles');
+  const docId = await ensureArticleDocument(sb, user.id, aid);
+  if (!docId) redirect(`/admin/articles/${aid}?saved=` + encodeURIComponent('Could not open this article as a Word Document.'));
+  redirect(`/admin/documents/${docId}`);
+}
+
 /** Turns a finished document into a draft article. The document stays as it is. */
 export async function documentToArticle(fd: FormData) {
   const { sb, user } = await getMe();
   const id = s(fd, 'id');
-  const { data: doc } = await sb.from('documents').select('id,title').eq('id', id).maybeSingle();
+  const { data: doc } = await sb.from('documents').select('id,title,from_article_id').eq('id', id).maybeSingle();
   if (!doc) redirect('/admin/documents');
+  if (doc.from_article_id) {
+    // a Word Document made from an article puts its changes back into that same article
+    const parts = htmlToArticle(cleanHtml(s(fd, 'html')));
+    const patch: Record<string, unknown> = { body_html: parts.body, title: doc.title };
+    if (parts.takeaways) patch.key_takeaways = parts.takeaways;
+    const { error } = await sb.from('articles').update(patch).eq('id', doc.from_article_id);
+    revalidatePath('/admin/articles');
+    if (error) redirect(`/admin/documents/${id}?error=` + encodeURIComponent('Could not update the article. It may already be with the editor.'));
+    redirect(`/admin/articles/${doc.from_article_id}?saved=` + encodeURIComponent('Article updated from the Word Document. Check the details and submit when ready.'));
+  }
   const body = cleanHtml(s(fd, 'html'));
   const base = slugify(doc.title) || 'article';
   let articleId: string | null = null;

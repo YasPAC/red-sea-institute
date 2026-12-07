@@ -23,7 +23,7 @@ type Member = { user_id: string; access: string };
 type Comment = { id: string; parent_id: string | null; author_id: string; body: string; quote: string | null; resolved: boolean; created_at: string };
 type Version = { id: string; label: string | null; created_by: string | null; created_at: string };
 type Props = {
-  doc: { id: string; title: string; ownerId: string; articleId: string | null };
+  doc: { id: string; title: string; ownerId: string; articleId: string | null; fromArticleId?: string | null };
   state: string;
   me: { id: string; name: string; color: string; access: 'edit' | 'view'; isOwner: boolean; canMakeArticle: boolean; isEditor: boolean };
   members: Member[]; people: Person[];
@@ -364,7 +364,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
           {me.canMakeArticle && !readOnly && (
             <form action={documentToArticle} onSubmit={(e) => { (e.currentTarget.elements.namedItem('html') as HTMLInputElement).value = editor.getHTML(); }}>
               <input type="hidden" name="id" value={doc.id} /><input type="hidden" name="html" defaultValue="" />
-              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the tracked changes first' : 'Turn this Word Document into a draft article'}>Make Article</button>
+              <button className="dw-btn" disabled={groups.length > 0} title={groups.length ? 'Accept or reject the tracked changes first' : doc.fromArticleId ? 'Put these changes back into the article' : 'Turn this Word Document into a draft article'}>{doc.fromArticleId ? 'Update Article' : 'Make Article'}</button>
             </form>)}
           <button type="button" className="dw-share" onClick={() => { setShareOpen(true); setShareMsg(''); }}>Share</button>
         </div>

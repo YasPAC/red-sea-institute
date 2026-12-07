@@ -1,4 +1,5 @@
 import { saveArticle, deleteArticle } from '@/app/admin/actions';
+import { articleToDocument } from '@/app/admin/doc-actions';
 import RichEditor, { type CollabConfig } from './RichEditor';
 import FileField from './FileField';
 import DateTimeField from './DateTimeField';
@@ -92,6 +93,7 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
           <button className="btn ghost" name="intent" value="save">Save Draft</button>
           <button className="btn orange" name="intent" value="submit">Submit</button>
         </>)}
+        {isEditor && a?.id && <button className="btn ghost" formAction={articleToDocument} formNoValidate title="Opens this article as a shared Word Document with the writer">Edit as Word Document</button>}
         {a?.id && a.status === 'published' && <a className="btn ghost" href={`/publications/${a.slug}`} target="_blank">View on website ↗</a>}
       </div>
     </form>

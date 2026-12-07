@@ -1,4 +1,5 @@
 'use server';
+import { ensureArticleDocument } from '@/lib/docs/fromArticle';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -134,7 +135,11 @@ export async function saveArticle(fd: FormData) {
   const msg = status === 'published' ? 'Published and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.'
     : status === 'in_review' ? 'Submitted. Your editor will take it from here.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
   if (!isEditor && status === 'in_review') back(`/admin/articles/${articleId}`, msg, 'saved');
-  if (intent === 'sendback') redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
+  if (intent === 'sendback') {
+    const docId = await ensureArticleDocument(sb, user.id, articleId, review_note ?? undefined);
+    if (docId) redirect(`/admin/documents/${docId}`);
+    redirect(`/admin/articles?saved=${encodeURIComponent(msg)}`);
+  }
   back(`/admin/articles/${articleId}`, msg, 'saved');
 }
 

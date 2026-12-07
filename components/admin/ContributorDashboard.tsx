@@ -19,6 +19,8 @@ export default async function ContributorDashboard({ sb, name }: { sb: any; name
   const reads = sum('views'), shares = sum('shares'), r30 = sum('views_30d'), r7 = sum('views_7d');
   const count = (s: string) => arts.filter((a) => a.status === s).length;
   const back = arts.filter((a) => a.status === 'changes_requested');
+  const { data: revDocs } = back.length ? await sb.from('documents').select('id,from_article_id').in('from_article_id', back.map((a) => a.id)) : { data: [] as any[] };
+  const docOf = (aid: string) => (revDocs ?? []).find((d: any) => d.from_article_id === aid)?.id as string | undefined;
   const ranked = arts.filter((a) => a.status === 'published').map((a) => ({ ...a, ...(stats.get(a.id) ?? {}) })).sort((x, y) => n(y.views) - n(x.views));
   const best = ranked[0];
   const max = Math.max(1, ...rows.map((r) => n(r.reads)));
@@ -37,7 +39,7 @@ export default async function ContributorDashboard({ sb, name }: { sb: any; name
     </div>
 
     {back.length > 0 && (<div className="cd-back"><h2>Changes Requested</h2>
-      {back.map((a) => (<div key={a.id} className="cd-back-row"><div><Link href={`/admin/articles/${a.id}`}>{a.title}</Link><p>{a.review_note || 'Your editor asked for changes.'}</p></div><Link className="btn sm" href={`/admin/articles/${a.id}`}>Open</Link></div>))}</div>)}
+      {back.map((a) => (<div key={a.id} className="cd-back-row"><div><Link href={docOf(a.id) ? `/admin/documents/${docOf(a.id)}` : `/admin/articles/${a.id}`}>{a.title}</Link><p>{a.review_note || 'Your editor asked for changes.'}</p></div><Link className="btn sm" href={docOf(a.id) ? `/admin/documents/${docOf(a.id)}` : `/admin/articles/${a.id}`}>{docOf(a.id) ? 'Open Word Document' : 'Open'}</Link></div>))}</div>)}
 
     <div className="cd-tiles">
       <Tile v={reads} l="Total Reads" h={`${fmt(r7)} in the last 7 days`} accent="#D45A1F" />
