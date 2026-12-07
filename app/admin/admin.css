@@ -677,3 +677,9 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .adm .btn,.btn,.adm .row-actions .btn,.adm .tbl a.btn,.dw-btn,.adm-foot button,.sticky-save .btn,.sticky-save button,.confirm-btn,.adm button.btn{border-radius:999px!important}
 .adm .btn.sm{padding:9px 18px}
 .adm .btn:not(.sm){padding-left:28px;padding-right:28px}
+/* every button in the back end is oval, for every account */
+.adm button,.adm .btn,.adm a.btn,.adm input[type=submit],.adm input[type=button],.adm .toolbar button,.adm .dw-toolbar button,.adm .dw-toolbar>button,.dw-toolbar>button:not(.dw-comment),.dw-btn,.dw-gram,.gram-fixes button,.dw-bubble,.dw-style,.tabs button,.dw-tab,.dw-tabs button,.dl-item.btn{border-radius:999px!important}
+.dw-gram{border:1px solid var(--line)!important;background:#fff!important;color:var(--navy)!important;padding:7px 14px!important;font-size:13px!important;font-weight:600!important}
+.dw-gram:hover{border-color:var(--navy)!important}.dw-gram.on{border-color:#2a7a4b!important}
+.dw-gram .gram-count{background:#EDF2FA}
+.adm .toolbar button,.adm .dw-toolbar button{padding-left:12px;padding-right:12px}

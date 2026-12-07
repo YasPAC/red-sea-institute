@@ -353,7 +353,7 @@ export default function DocWorkspace({ doc, state, me, members, people }: Props)
         <a className="dw-back" href="/admin/documents" aria-label="Back to Word Document">← Word Document</a>
         <input className="dw-title" value={title} onChange={(e) => setTitle(e.target.value)} onBlur={saveTitle} readOnly={readOnly} aria-label="Word Document title" />
         <div className="dw-right">
-          <GrammarToggle editor={editor} className="dw-gram" />
+          <GrammarToggle editor={editor} className="dw-btn dw-gram" />
           <span className={`dw-status ${status}`}><i />{status === 'live' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}</span>
           {peers.length > 0 && <span className="dw-peers" title={peers.join(', ')}>{peers.slice(0, 4).map((n) => <b key={n}>{initials(n)}</b>)}</span>}
           {!readOnly && (
