@@ -1,5 +1,6 @@
 import { saveArticle, deleteArticle } from '@/app/admin/actions';
 import { articleToDocument } from '@/app/admin/doc-actions';
+import GuestAuthors, { type Guest } from './GuestAuthors';
 import RichEditor, { type CollabConfig } from './RichEditor';
 import FileField from './FileField';
 import DateTimeField from './DateTimeField';
@@ -10,7 +11,7 @@ import { ARTICLE_TYPES, REGIONS, TOPICS } from '@/lib/util';
 import { PROGRAMMES } from '@/lib/programmes';
 import type { Article } from '@/lib/types';
 
-export default function ArticleForm({ a, experts, authorIds = [], isEditor = true, readOnly = false, collab, notice }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig; notice?: { kind: 'ok' | 'err'; text: string } }) {
+export default function ArticleForm({ a, experts, authorIds = [], guests = [], isEditor = true, readOnly = false, collab, notice }: { a?: Partial<Article> & { id?: string; review_note?: string | null }; experts: { id: string; name: string }[]; authorIds?: string[]; guests?: Guest[]; isEditor?: boolean; readOnly?: boolean; collab?: CollabConfig; notice?: { kind: 'ok' | 'err'; text: string } }) {
   const Check = ({ name, vals, sel }: { name: string; vals: string[]; sel: string[] }) => (
     <div className="checks">{vals.map((v) => <label key={v}><input type="checkbox" name={name} value={v} defaultChecked={sel.includes(v)} />{v}</label>)}</div>);
   const R = () => <span className="req" aria-hidden> *</span>;
@@ -40,7 +41,8 @@ export default function ArticleForm({ a, experts, authorIds = [], isEditor = tru
         <h2 style={{ fontSize: 20 }}>Authors</h2>
         <div className="two">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <div key={i}><label htmlFor={`a${i}`}>Author {i + 1}{i === 0 && <R />}</label><select id={`a${i}`} name="authors" className="field" defaultValue={authorIds[i] ?? ''}><option value="">None</option>{experts.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>))}</div>
-        <p className="hint">Add the author to &quot;Experts and Staff&quot; first if they are not in this list.</p>
+        <p className="hint">Choose authors from Experts and Staff. For someone from outside the Institute, add a visiting contributor below. They are not added to Experts and Staff.</p>
+        <GuestAuthors initial={guests} />
       </div>
 
       <div className="panel form">

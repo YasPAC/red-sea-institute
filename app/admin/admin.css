@@ -683,3 +683,11 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .dw-gram:hover{border-color:var(--navy)!important}.dw-gram.on{border-color:#2a7a4b!important}
 .dw-gram .gram-count{background:#EDF2FA}
 .adm .toolbar button,.adm .dw-toolbar button{padding-left:12px;padding-right:12px}
+/* visiting contributors */
+.ga{margin-top:16px}.ga-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ga-item{display:flex;align-items:center;gap:12px;background:#F4F7FB;border-radius:14px;padding:10px 14px}
+.ga-item img,.ga-item b{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}.ga-item b{background:#2F6F8F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.ga-item span{flex:1;min-width:0}.ga-item strong{display:block;font-size:15px}.ga-item em{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+.ga-form{display:flex;flex-direction:column;gap:6px}.ga-form label{font-size:13px;font-weight:600;margin-top:8px}
+.ga-photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ga-photo img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.dl-dialog:has(.ga-form){max-height:calc(100vh - 40px);overflow:auto}

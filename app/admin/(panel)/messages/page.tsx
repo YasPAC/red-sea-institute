@@ -1,9 +1,11 @@
+import { requireAccess } from '@/lib/roles';
 import { supabaseServer } from '@/lib/supabase/server';
 import { toggleHandled, deleteMessage } from '../../actions';
 import ConfirmButton from '@/components/admin/Confirm';
 
 export const metadata = { title: 'Messages' };
 export default async function Messages() {
+  await requireAccess('messages');
   const { data } = await (await supabaseServer()).from('contact_messages').select('*').order('created_at', { ascending: false }).limit(200);
   return (<><h1 style={{ marginBottom: 20 }}>Messages from the Contact Form</h1>
     {data?.map((m) => (<div key={m.id} className="panel" style={{ opacity: m.handled ? .6 : 1 }}>

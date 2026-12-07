@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import * as Y from 'yjs';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
@@ -28,7 +29,8 @@ function excerpt(state: string | null | undefined): { kind: string; text: string
 
 export default async function Documents({ searchParams }: { searchParams: Promise<{ error?: string; open?: string }> }) {
   const sp = await searchParams;
-  const { sb, user } = await getMe();
+  const { sb, user, can } = await getMe();
+  if (!can.documents) redirect('/admin');
   const [{ data: docs }, { data: people }, { data: members }] = await Promise.all([
     sb.from('documents').select('id,title,owner_id,updated_at,article_id,from_article_id').order('updated_at', { ascending: false }),
     sb.from('profiles').select('id,email,full_name'),

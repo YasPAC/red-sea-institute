@@ -1,9 +1,11 @@
+import { requireAccess } from '@/lib/roles';
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 import { fmtDate } from '@/lib/util';
 
 export const metadata = { title: 'Take Five Videos' };
 export default async function Videos() {
+  await requireAccess('videos');
   const { data } = await (await supabaseServer()).from('videos').select('*, expert:experts(name)').order('created_at', { ascending: false });
   return (<>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>Take Five Videos</h1><Link className="btn" href="/admin/videos/new">Upload a Video</Link></div>

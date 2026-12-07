@@ -1,9 +1,11 @@
+import { requireAccess } from '@/lib/roles';
 import { notFound } from 'next/navigation';
 import EventForm from '@/components/admin/EventForm';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Edit Event' };
 export default async function Edit({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
+  await requireAccess('events');
   const { id } = await params; const sp = await searchParams;
   const { data } = await (await supabaseServer()).from('events').select('*, event_speakers(*)').eq('id', id).maybeSingle();
   if (!data) notFound();

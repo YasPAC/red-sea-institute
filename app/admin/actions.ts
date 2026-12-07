@@ -59,6 +59,20 @@ const autoSummary = (html: string) => {
   return dot > 110 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
 };
 
+type GuestIn = { name: string; title: string | null; url: string | null; photo_url: string | null };
+function parseGuests(fd: FormData): GuestIn[] {
+  try {
+    const raw = JSON.parse(String(fd.get('guests') ?? '[]'));
+    if (!Array.isArray(raw)) return [];
+    return raw.slice(0, 12).map((g: any) => {
+      let url = String(g?.url ?? '').trim();
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+      try { if (url) new URL(url); } catch { url = ''; }
+      return { name: String(g?.name ?? '').trim().slice(0, 120), title: String(g?.title ?? '').trim().slice(0, 160) || null, url: url || null, photo_url: /^https?:\/\//i.test(String(g?.photo_url ?? '')) ? String(g.photo_url) : null };
+    }).filter((g) => g.name);
+  } catch { return []; }
+}
+
 export async function saveArticle(fd: FormData) {
   const { sb, user, isEditor } = await getMe();
   const id = s(fd, 'id');
@@ -100,7 +114,7 @@ export async function saveArticle(fd: FormData) {
     if (isEditor && !s(fd, 'published_at')) need.push('Publication date and time');
     if (!s(fd, 'type')) need.push('Type');
     if (!s(fd, 'programme')) need.push('Research Programme');
-    if (!list(fd, 'authors').length) need.push('an Author');
+    if (!list(fd, 'authors').length && !parseGuests(fd).length) need.push('an Author');
     if (!s(fd, 'hero_image_url')) need.push('Main Image');
     if (!s(fd, 'hero_caption')) need.push('Image Caption and Credit');
     if (!lines(fd, 'key_takeaways').length) need.push('Key Takeaways');
@@ -131,6 +145,9 @@ export async function saveArticle(fd: FormData) {
   await sb.from('article_authors').delete().eq('article_id', articleId);
   const authors = [...new Set(list(fd, 'authors'))];
   if (authors.length) await sb.from('article_authors').insert(authors.map((expert_id, position) => ({ article_id: articleId, expert_id, position })));
+  const guests = parseGuests(fd);
+  await sb.from('article_guest_authors').delete().eq('article_id', articleId);
+  if (guests.length) await sb.from('article_guest_authors').insert(guests.map((g, position) => ({ ...g, article_id: articleId, position: 100 + position })));
   refresh();
   const msg = status === 'published' ? 'Published and live on the website.' : status === 'scheduled' ? 'Saved. It will go live automatically at the scheduled time.'
     : status === 'in_review' ? 'Submitted. Your editor will take it from here.' : status === 'changes_requested' && intent === 'sendback' ? 'Sent back to the author with your note.' : 'Saved.';
@@ -273,7 +290,7 @@ export async function setRole(fd: FormData) {
   const { sb, role } = await getMe();
   if (role !== 'admin') back('/admin/team', 'Only an admin can change roles.');
   const r = s(fd, 'role');
-  await sb.from('profiles').update({ role: r === 'admin' ? 'admin' : r === 'editor' ? 'editor' : 'contributor' }).eq('id', s(fd, 'id'));
+  await sb.from('profiles').update({ role: ['admin', 'editor', 'program_admin', 'super_program_admin'].includes(r) ? r : 'contributor' }).eq('id', s(fd, 'id'));
   revalidatePath('/admin/team');
 }
 export async function createAccount(fd: FormData) {
@@ -282,7 +299,7 @@ export async function createAccount(fd: FormData) {
   const email = s(fd, 'email').toLowerCase(); const password = s(fd, 'password'); const name = s(fd, 'full_name');
   let newRole = s(fd, 'role');
   if (role === 'editor') newRole = 'contributor';
-  if (!['admin', 'editor', 'contributor'].includes(newRole)) newRole = 'contributor';
+  if (!['admin', 'editor', 'contributor', 'program_admin', 'super_program_admin'].includes(newRole)) newRole = 'contributor';
   if (!/^\S+@\S+\.\S+$/.test(email)) back('/admin/team', 'Please enter a valid email address.');
   if (password.length < 10) back('/admin/team', 'The temporary password needs at least 10 characters.');
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) back('/admin/team', 'The service key is missing in the website settings.');

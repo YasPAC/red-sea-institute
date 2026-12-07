@@ -1,3 +1,4 @@
+import { requireAccess } from '@/lib/roles';
 import { notFound } from 'next/navigation';
 import { saveVideo, deleteVideo } from '@/app/admin/actions';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -7,6 +8,7 @@ import VideoPlayer from '@/components/VideoPlayer';
 
 export const metadata = { title: 'Edit Video' };
 export default async function EditVideo({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
+  await requireAccess('videos');
   const { id } = await params; const sp = await searchParams;
   const sb = await supabaseServer();
   const { data: v } = await sb.from('videos').select('*').eq('id', id).maybeSingle();

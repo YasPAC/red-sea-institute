@@ -15,10 +15,11 @@ const flatten = (rows: any[]): Article[] =>
     authors: (r.article_authors ?? [])
       .sort((a: any, b: any) => a.position - b.position)
       .map((x: any) => x.experts)
-      .filter(Boolean),
+      .filter(Boolean)
+      .concat([...(r.article_guest_authors ?? [])].sort((a: any, b: any) => a.position - b.position).map((g: any) => ({ id: g.id ?? g.name, slug: '', name: g.name, title: g.title, photo_url: g.photo_url, url: g.url, guest: true }))),
   }));
 
-const ART_SELECT = '*, article_authors(position, experts(*))';
+const ART_SELECT = '*, article_authors(position, experts(*)), article_guest_authors(position, name, title, url, photo_url)';
 
 export type ArticleFilter = {
   limit?: number; offset?: number; types?: string[]; topics?: string[]; regions?: string[];

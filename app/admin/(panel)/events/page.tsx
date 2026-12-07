@@ -1,8 +1,10 @@
+import { requireAccess } from '@/lib/roles';
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Events' };
 export default async function Events() {
+  await requireAccess('events');
   const { data } = await (await supabaseServer()).from('events').select('id,title,starts_at,status,location').order('starts_at', { ascending: false });
   return (<>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>Events</h1><Link className="btn" href="/admin/events/new">Add an Event</Link></div>

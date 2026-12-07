@@ -23,8 +23,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
           <div><label htmlFor="password">Temporary Password (at least 10 characters)</label><input id="password" name="password" className="field" minLength={10} required autoComplete="off" /></div>
           <div><label htmlFor="role">Role</label>
             <select id="role" name="role" className="field" defaultValue="contributor" disabled={role !== 'admin'}>
-              <option value="contributor">Contributor (writes and submits)</option>
-              {role === 'admin' && <><option value="editor">Editor (reviews and publishes)</option><option value="admin">Admin (everything, including the team)</option></>}
+              <option value="contributor">Contributor (writes and submits)</option><option value="super_program_admin">Super Program Administrator (programmes, events, videos, people lists; submits articles)</option><option value="program_admin">Program Administrator (events and experts only)</option><option value="editor">Editor (reviews and publishes)</option><option value="admin">Admin (everything, including messages and the team)</option>
             </select></div>
         </div>
         <div><button className="btn">Create Account</button></div>
@@ -35,10 +34,10 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ e
       {data?.map((p) => (<tr key={p.id}><td>{p.full_name}</td><td>{p.email}</td><td>
         {role === 'admin' ? (
           <form action={setRole} style={{ display: 'flex', gap: 8 }}><input type="hidden" name="id" value={p.id} />
-            <select name="role" defaultValue={p.role} className="field" style={{ width: 150, padding: 8 }}><option value="contributor">Contributor</option><option value="editor">Editor</option><option value="admin">Admin</option></select>
+            <select name="role" defaultValue={p.role} className="field" style={{ width: 230, padding: 8 }}><option value="contributor">Contributor</option><option value="program_admin">Program Administrator</option><option value="super_program_admin">Super Program Administrator</option><option value="editor">Editor</option><option value="admin">Admin</option></select>
             <button className="btn ghost sm">Update</button></form>
         ) : ROLE_LABEL[p.role]}</td>
         <td>{role === 'admin' && p.id !== user.id && (
           <form action={deleteAccount}><input type="hidden" name="id" value={p.id} /><ConfirmButton message={`Remove the account for ${p.email}? They will no longer be able to log in.`}>Remove</ConfirmButton></form>)}</td></tr>))}</tbody></table>
-    <p className="hint" style={{ marginTop: 14 }}>Contributors write and submit articles. Editors also review, publish and manage everything else on the site. Admins can also manage the team.</p></>);
+    <p className="hint" style={{ marginTop: 14 }}>Contributors write and submit articles. Editors also review and publish them and manage videos, experts and events. A Super Program Administrator manages videos, experts, events, registrations and subscribers, and can submit articles but not publish or edit others. A Program Administrator manages experts and events only. Only the admin sees Messages and manages the team.</p></>);
 }

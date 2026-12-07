@@ -19,7 +19,8 @@ export default function FormRules() {
       if (form.elements.namedItem('published_at') && intent !== 'submit' && !val('published_at')) out.push('Publication date and time');
       if (!val('type')) out.push('Type');
       if (!val('programme')) out.push('Research Programme');
-      if (![...form.querySelectorAll<HTMLSelectElement>('select[name="authors"]')].some((s) => s.value)) out.push('At least one Author');
+      const guestCount = (() => { try { return JSON.parse((form.querySelector<HTMLInputElement>('input[name="guests"]')?.value) || '[]').length; } catch { return 0; } })();
+      if (!guestCount && ![...form.querySelectorAll<HTMLSelectElement>('select[name="authors"]')].some((s) => s.value)) out.push('At least one Author');
       if (!val('hero_image_url')) out.push('Main Image');
       if (!val('hero_caption')) out.push('Image Caption and Credit');
       if (!val('key_takeaways').split('\n').some((l) => l.trim())) out.push('Key Takeaways');

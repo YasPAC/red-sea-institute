@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getMe, STATUS_LABEL } from '@/lib/roles';
 import { fmtDate } from '@/lib/util';
@@ -5,7 +6,8 @@ import { fmtDate } from '@/lib/util';
 export const metadata = { title: 'Articles' };
 export default async function Articles({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const sp = await searchParams;
-  const { sb, isEditor, user } = await getMe();
+  const { sb, isEditor, user, can } = await getMe();
+  if (!can.articles) redirect('/admin');
   const { data } = await sb.from('articles').select('id,title,type,status,published_at,featured,slug,created_by,submitted_at,review_note').order('created_at', { ascending: false });
   const { data: st } = await sb.rpc(isEditor ? 'article_stats' : 'my_article_stats');
   const stats = new Map<string, any>((st ?? []).map((x: any) => [x.article_id, x]));

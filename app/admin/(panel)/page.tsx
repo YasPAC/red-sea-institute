@@ -7,8 +7,8 @@ export const metadata = { title: 'Dashboard' };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const sp = await searchParams;
-  const { sb, isEditor, name, role } = await getMe();
-  if (!isEditor) return <ContributorDashboard sb={sb} name={name} />;
+  const { sb, name, role } = await getMe();
+  if (role === 'contributor') return <ContributorDashboard sb={sb} name={name} />;
   const year = Math.min(Math.max(Number(sp.year) || new Date().getFullYear(), 2000), new Date().getFullYear());
   return (<><AdminDashboard sb={sb} name={name} role={role} />{role === 'admin' && <YearReview sb={sb} year={year} />}</>);
 }

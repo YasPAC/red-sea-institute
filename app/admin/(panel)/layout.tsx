@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { hasSupabase, supabaseServer } from '@/lib/supabase/server';
 import { signOut } from '../actions';
+import { access } from '@/lib/roles';
 import AdminNav, { type NavItem } from '@/components/admin/AdminNav';
 import '../admin.css';
 
@@ -14,32 +15,34 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!user) redirect('/admin/login');
   const { data: me } = await sb.from('profiles').select('role,email').eq('id', user.id).maybeSingle();
   if (!me) redirect('/admin/login?error=' + encodeURIComponent('This account does not have access.'));
+  const can = access(me.role);
   const editor = me.role === 'admin' || me.role === 'editor';
-  let items: NavItem[];
-  if (editor) {
-    const { data: seen } = await sb.from('admin_seen').select('section,seen_at').eq('user_id', user.id);
-    const since = (k: string) => seen?.find((x) => x.section === k)?.seen_at;
-    const fresh = async (table: 'subscribers' | 'registrations', k: string) => {
-      let q = sb.from(table).select('id', { count: 'exact', head: true });
-      const t = since(k); if (t) q = q.gt('created_at', t);
-      return (await q).count ?? 0;
-    };
-    const [msgs, subs, regs, review] = await Promise.all([
-      sb.from('contact_messages').select('id', { count: 'exact', head: true }).eq('handled', false).then((r) => r.count ?? 0),
-      fresh('subscribers', 'subscribers'), fresh('registrations', 'registrations'),
-      sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'in_review').then((r) => r.count ?? 0),
-    ]);
-    items = [
-      { label: 'Dashboard', href: '/admin' }, { label: 'Articles', href: '/admin/articles', badge: review }, { label: 'Word Document', href: '/admin/documents' },
-      { label: 'Take Five Videos', href: '/admin/videos' }, { label: 'Experts and Staff', href: '/admin/experts' },
-      { label: 'Events', href: '/admin/events' }, { label: 'Registrations', href: '/admin/registrations', badge: regs },
-      { label: 'Subscribers', href: '/admin/subscribers', badge: subs }, { label: 'Messages', href: '/admin/messages', badge: msgs },
-      ...(me.role === 'admin' ? [{ label: 'Team', href: '/admin/team' }] : []), { label: 'My Account', href: '/admin/account' },
-    ];
-  } else {
-    const back = await sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'changes_requested').then((r) => r.count ?? 0);
-    items = [{ label: 'Dashboard', href: '/admin' }, { label: 'My Articles', href: '/admin/articles', badge: back }, { label: 'Word Document', href: '/admin/documents' }, { label: 'My Account', href: '/admin/account' }];
-  }
+  const seen = can.registrations || can.subscribers ? (await sb.from('admin_seen').select('section,seen_at').eq('user_id', user.id)).data : [];
+  const since = (k: string) => seen?.find((x: any) => x.section === k)?.seen_at;
+  const fresh = async (table: 'subscribers' | 'registrations', k: string) => {
+    let q = sb.from(table).select('id', { count: 'exact', head: true });
+    const t = since(k); if (t) q = q.gt('created_at', t);
+    return (await q).count ?? 0;
+  };
+  const [msgs, subs, regs, review, back] = await Promise.all([
+    can.messages ? sb.from('contact_messages').select('id', { count: 'exact', head: true }).eq('handled', false).then((r) => r.count ?? 0) : 0,
+    can.subscribers ? fresh('subscribers', 'subscribers') : 0, can.registrations ? fresh('registrations', 'registrations') : 0,
+    can.review ? sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'in_review').then((r) => r.count ?? 0) : 0,
+    can.articles && !can.review ? sb.from('articles').select('id', { count: 'exact', head: true }).eq('status', 'changes_requested').then((r) => r.count ?? 0) : 0,
+  ]);
+  const items: NavItem[] = [
+    { label: 'Dashboard', href: '/admin' },
+    ...(can.articles ? [{ label: can.review ? 'Articles' : 'My Articles', href: '/admin/articles', badge: can.review ? review : back }] : []),
+    ...(can.documents ? [{ label: 'Word Document', href: '/admin/documents' }] : []),
+    ...(can.videos ? [{ label: 'Take Five Videos', href: '/admin/videos' }] : []),
+    ...(can.experts ? [{ label: 'Experts and Staff', href: '/admin/experts' }] : []),
+    ...(can.events ? [{ label: 'Events', href: '/admin/events' }] : []),
+    ...(can.registrations ? [{ label: 'Registrations', href: '/admin/registrations', badge: regs }] : []),
+    ...(can.subscribers ? [{ label: 'Subscribers', href: '/admin/subscribers', badge: subs }] : []),
+    ...(can.messages ? [{ label: 'Messages', href: '/admin/messages', badge: msgs }] : []),
+    ...(can.team ? [{ label: 'Team', href: '/admin/team' }] : []),
+    { label: 'My Account', href: '/admin/account' },
+  ];
   return (
     <div className="adm">
       <aside>

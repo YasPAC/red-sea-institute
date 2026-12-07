@@ -1,9 +1,11 @@
+import { requireAccess } from '@/lib/roles';
 import Link from 'next/link';
 import { supabaseServer } from '@/lib/supabase/server';
 
 
 export const metadata = { title: 'Experts and Staff' };
 export default async function Experts() {
+  await requireAccess('experts');
   const sb = await supabaseServer();
   const { data } = await sb.from('experts').select('*').order('sort_order').order('name');
   return (<>

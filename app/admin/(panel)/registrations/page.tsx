@@ -1,8 +1,10 @@
+import { requireAccess } from '@/lib/roles';
 import { markSeen } from '@/lib/adminSeen';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Registrations' };
 export default async function Regs() {
+  await requireAccess('registrations');
   await markSeen('registrations');
   const { data } = await (await supabaseServer()).from('registrations').select('*, event:events(title)').order('created_at', { ascending: false }).limit(500);
   return (<><h1 style={{ marginBottom: 20 }}>Event Registrations</h1>

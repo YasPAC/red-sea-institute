@@ -8,6 +8,11 @@ const fmt = (v: number) => v.toLocaleString('en-GB');
 
 export default async function AdminDashboard({ sb, name, role }: { sb: any; name: string; role: string }) {
   const isAdmin = role === 'admin';
+  const canReview = role === 'admin' || role === 'editor';
+  const showStats = ['admin', 'editor', 'super_program_admin'].includes(role);
+  const canArticles = role !== 'program_admin';
+  const canVideos = role !== 'program_admin';
+  const showRegs = ['admin', 'super_program_admin'].includes(role);
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, review, experts, events, vids, msgs, subs, { data: st }, { data: ctry }] = await Promise.all([
     count('articles', (q) => q.eq('status', 'published')), count('articles', (q) => q.eq('status', 'draft')), count('articles', (q) => q.eq('status', 'scheduled')),
@@ -59,25 +64,27 @@ export default async function AdminDashboard({ sb, name, role }: { sb: any; name
     <div className="cd-hero">
       <div><span className="cd-date">{today}</span><h1>{greet}, {name}</h1></div>
       <div className="cd-actions">
-        <Link className="btn orange" href="/admin/articles/new">Write an Article</Link>
-        <Link className="btn ghost cd-review-btn" href="/admin/review">Needs Review{review > 0 && <i>{review}</i>}</Link>
-        <Link className="btn ghost" href="/admin/videos/new">Upload a Video</Link>
+        {canArticles && <Link className="btn orange" href="/admin/articles/new">Write an Article</Link>}
+        {canReview && <Link className="btn ghost cd-review-btn" href="/admin/review">Needs Review{review > 0 && <i>{review}</i>}</Link>}
+        {canVideos && <Link className="btn ghost" href="/admin/videos/new">Upload a Video</Link>}
         <Link className="btn ghost" href="/admin/events/new">Add an Event</Link>
         <Link className="btn ghost" href="/admin/experts/new">Add an Expert</Link>
       </div>
     </div>
 
 
-    {(review > 0 || msgs > 0) && (<div className="cd-strip">
-      {review > 0 && (<div className="cd-strip-row">
+    {((canReview && review > 0) || (isAdmin && msgs > 0)) && (<div className="cd-strip">
+      {canReview && review > 0 && (<div className="cd-strip-row">
         <div><Link href="/admin/review" className="cd-strip-main"><b>{review}</b> {review === 1 ? 'article is' : 'articles are'} waiting for your review</Link>
           {(waiting ?? []).slice(0, 3).map((a: any) => (<Link key={a.id} href={`/admin/articles/${a.id}`} className="cd-strip-sub"><b>{a.title || 'Untitled'}</b><span>By {who(a.created_by)}{a.submitted_at ? ` · Submitted ${fmtDate(a.submitted_at)}` : ''}</span></Link>))}</div>
         <Link href="/admin/review" className="btn sm orange">Review</Link></div>)}
-      {msgs > 0 && (<div className="cd-strip-row"><Link href="/admin/messages" className="cd-strip-main"><b>{msgs}</b> unhandled {msgs === 1 ? 'message' : 'messages'} from the contact form</Link><Link href="/admin/messages" className="btn sm ghost">Open</Link></div>)}
+      {isAdmin && msgs > 0 && (<div className="cd-strip-row"><Link href="/admin/messages" className="cd-strip-main"><b>{msgs}</b> unhandled {msgs === 1 ? 'message' : 'messages'} from the contact form</Link><Link href="/admin/messages" className="btn sm ghost">Open</Link></div>)}
     </div>)}
 
+    {showStats && (<>
     <Summary title="Last 7 Days" r={wk} />
     <Summary title="Last 30 Days" r={mo} />
+    </>)}
 
 
     {isAdmin && (<>
@@ -115,7 +122,7 @@ export default async function AdminDashboard({ sb, name, role }: { sb: any; name
       <div className="cd-head"><h2>Upcoming Events</h2><Link href="/admin/events">All events →</Link></div>
       {evs?.length ? (<div className="cd-events">{evs.map((e: any) => (<Link key={e.id} href={`/admin/events/${e.id}`} className="cd-event">
         <div className="cd-cal"><b>{new Date(e.starts_at).toLocaleDateString('en-GB', { day: 'numeric' })}</b><span>{new Date(e.starts_at).toLocaleDateString('en-GB', { month: 'short' })}</span></div>
-        <div><strong>{e.title}</strong><span>{e.format}{e.location ? ` · ${e.location}` : ''}</span><em>{regCount(e.id)} registered</em></div></Link>))}</div>)
+        <div><strong>{e.title}</strong><span>{e.format}{e.location ? ` · ${e.location}` : ''}</span>{showRegs && <em>{regCount(e.id)} registered</em>}</div></Link>))}</div>)
         : <p className="muted">No upcoming events. <Link href="/admin/events/new">Add one</Link>.</p>}
     </div>
   </div>);

@@ -1,8 +1,10 @@
+import { requireAccess } from '@/lib/roles';
 import { markSeen } from '@/lib/adminSeen';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Subscribers' };
 export default async function Subs() {
+  await requireAccess('subscribers');
   await markSeen('subscribers');
   const { data, count } = await (await supabaseServer()).from('subscribers').select('*', { count: 'exact' }).order('created_at', { ascending: false }).limit(500);
   return (<><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}><h1>Subscribers ({count ?? 0})</h1><a className="btn ghost" href="/admin/subscribers/export">Download CSV</a></div>

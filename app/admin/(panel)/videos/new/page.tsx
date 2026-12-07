@@ -1,8 +1,10 @@
+import { requireAccess } from '@/lib/roles';
 import { createVideo } from '@/app/admin/actions';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Upload a Video' };
 export default async function NewVideo({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await requireAccess('videos');
   const sp = await searchParams;
   const { data: experts } = await (await supabaseServer()).from('experts').select('id,name').order('name');
   return (<>
