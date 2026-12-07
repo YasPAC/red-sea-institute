@@ -673,3 +673,7 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .dl-dialog .field{width:100%;border-radius:12px;box-sizing:border-box}
 .dl-dialog-acts{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px}
 .dl-dialog-acts .btn{border-radius:99px;padding:10px 24px}.dl-cancel{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:10px 12px}.dl-cancel:hover{color:var(--navy)}
+/* one button shape everywhere: oval */
+.adm .btn,.btn,.adm .row-actions .btn,.adm .tbl a.btn,.dw-btn,.adm-foot button,.sticky-save .btn,.sticky-save button,.confirm-btn,.adm button.btn{border-radius:999px!important}
+.adm .btn.sm{padding:9px 18px}
+.adm .btn:not(.sm){padding-left:28px;padding-right:28px}
