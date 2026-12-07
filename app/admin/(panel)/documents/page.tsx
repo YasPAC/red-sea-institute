@@ -62,7 +62,7 @@ export default async function Documents({ searchParams }: { searchParams: Promis
       <div className="dl-top">
         <div><h2>{cur.title}</h2>
           <div className="dl-who"><span className="dl-avs"><Av id={cur.owner_id} size={30} />{curMembers.map((m) => <Av key={m.user_id} id={m.user_id} size={30} />)}</span>
-            <span>{curMembers.length ? `${who(cur.owner_id)} and ${curMembers.map((m) => who(m.user_id)).join(', ')}` : 'Only you'} · edited {fmtDate(cur.updated_at)}</span></div>
+            <span>{curMembers.length ? `${who(cur.owner_id)} and ${curMembers.map((m) => who(m.user_id)).join(', ')}` : 'Only you'} · Edited {fmtDate(cur.updated_at)}</span></div>
           {cur.from_article_id && <span className="dl-tag">Made from an article for revision</span>}
           {cur.article_id && <span className="dl-tag ok">Article created</span>}</div>
         <div className="dl-acts">

@@ -24,7 +24,7 @@ export default async function Review() {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 260 }}>
             <h2 style={{ marginBottom: 6 }}><Link href={`/admin/articles/${a.id}`}>{a.title || 'Untitled'}</Link></h2>
-            <p className="muted" style={{ fontSize: 14, marginBottom: 10 }}>By <b style={{ color: 'var(--navy)' }}>{who(a.created_by)}</b> · <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 12, fontWeight: 600 }}>{a.type}</span>{a.submitted_at ? ` · submitted ${fmtDate(a.submitted_at)}` : ''}</p>
+            <p className="muted" style={{ fontSize: 14, marginBottom: 10 }}>By <b style={{ color: 'var(--navy)' }}>{who(a.created_by)}</b> · <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: 12, fontWeight: 600 }}>{a.type}</span>{a.submitted_at ? ` · Submitted ${fmtDate(a.submitted_at)}` : ''}</p>
             {text && <p style={{ lineHeight: 1.6, color: '#333' }}>{text.length > 280 ? text.slice(0, 280) + '…' : text}</p>}
           </div>
           <Link className="btn" href={`/admin/articles/${a.id}`}>Review Article</Link>

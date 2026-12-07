@@ -37,7 +37,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
               <td><Pill s={a.status} /></td>
               <td><div className="row-actions"><Link className="btn sm" href={a.status === 'changes_requested' && docFor(a.id) ? `/admin/documents/${docFor(a.id)}` : `/admin/articles/${a.id}`}>{a.status === 'changes_requested' && docFor(a.id) ? 'Open Word Document' : 'Continue'}</Link></div></td></tr>))}
             {myDocs.map((d: any) => (<tr key={d.id}>
-              <td><Link href={`/admin/documents/${d.id}`} style={{ fontWeight: 600 }}>{d.title}</Link><div className="muted" style={{ fontSize: 13 }}>Word Document · {d.owner_id === user.id ? 'created by you' : `co-writing with ${who(d.owner_id) || 'a colleague'}`} · edited {fmtDate(d.updated_at)}</div></td>
+              <td><Link href={`/admin/documents/${d.id}`} style={{ fontWeight: 600 }}>{d.title}</Link><div className="muted" style={{ fontSize: 13 }}>Word Document · {d.owner_id === user.id ? 'Created by you' : `Co-writing with ${who(d.owner_id) || 'a colleague'}`} · Edited {fmtDate(d.updated_at)}</div></td>
               <td><span className="pill">Word Document</span></td>
               <td><div className="row-actions"><Link className="btn sm" href={`/admin/documents/${d.id}`}>Open</Link></div></td></tr>))}
           </tbody></table>
@@ -47,7 +47,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
           <h2>Waiting for Your Approval ({review.length})</h2>
           <table className="tbl"><tbody>
             {review.map((a) => (<tr key={a.id}>
-              <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link><div className="muted" style={{ fontSize: 13 }}>By {who(a.created_by) || 'Unknown'}{a.submitted_at ? ` · submitted ${fmtDate(a.submitted_at)}` : ''}</div></td>
+              <td><Link href={`/admin/articles/${a.id}`} style={{ fontWeight: 600 }}>{a.title}</Link><div className="muted" style={{ fontSize: 13 }}>By {who(a.created_by) || 'Unknown'}{a.submitted_at ? ` · Submitted ${fmtDate(a.submitted_at)}` : ''}</div></td>
               <td><div className="row-actions"><Link className="btn sm" href={`/admin/articles/${a.id}`}>Review</Link></div></td></tr>))}
           </tbody></table>
         </div>)}
