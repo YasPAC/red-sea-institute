@@ -7,7 +7,7 @@ h1,h2,h3{font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:500!import
 .ct{font-family:'Libre Caslon Text','Adobe Caslon Pro',Georgia,serif!important;font-weight:400!important;letter-spacing:0!important}
 .hf{font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:500!important;letter-spacing:-.015em}
 /* article titles: DM Sans Regular */
-.at,.hf.at,h1.at,h2.at,h3.at{font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:400!important}
+.at,.hf.at,h1.at,h2.at,h3.at{font-family:'DM Sans',Helvetica,Arial,sans-serif;font-weight:450!important}
 a,button,input,select{transition:color .2s ease,background-color .25s ease,border-color .25s ease,box-shadow .3s ease,transform .3s cubic-bezier(.2,.7,.2,1),opacity .2s ease}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #D45A1F;outline-offset:3px}
 .zoom>svg{transition:transform 1s cubic-bezier(.2,.7,.2,1)}
