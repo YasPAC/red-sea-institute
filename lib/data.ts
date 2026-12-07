@@ -88,13 +88,19 @@ export const getExpert = (slug: string) =>
 const EVENT_SELECT = '*, event_speakers(*, expert:experts(slug,name,photo_url))';
 const mapEvent = (e: any): EventRow => ({ ...e, speakers: (e.event_speakers ?? []).sort((a: any, b: any) => a.position - b.position) });
 
+const endOfEvent = (e: any) => new Date(e.ends_at ?? e.starts_at).getTime();
+const HOUR = 3600e3;
+
+/** Upcoming = not yet over. An event stays "current" until one hour after it ends. Past = everything older, newest first. */
 export const getEvents = (upcoming = true) =>
   safe<EventRow[]>([], async () => {
     let q = supabasePublic().from('events').select(EVENT_SELECT).eq('status', 'published');
-    q = upcoming ? q.gte('starts_at', nowIso()).order('starts_at') : q.lt('starts_at', nowIso()).order('starts_at', { ascending: false });
+    const cutoff = new Date(Date.now() - 3 * 24 * HOUR).toISOString();
+    q = upcoming ? q.gte('starts_at', cutoff).order('starts_at') : q.order('starts_at', { ascending: false });
     const { data, error } = await q;
     if (error) throw error;
-    return (data ?? []).map(mapEvent);
+    const live = (e: any) => endOfEvent(e) + HOUR > Date.now();
+    return (data ?? []).map(mapEvent).filter((e) => (upcoming ? live(e) : !live(e)));
   });
 
 export const getEvent = (slug: string) =>
