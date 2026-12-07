@@ -12,7 +12,8 @@ export default async function AdminDashboard({ sb, name, role }: { sb: any; name
   const showStats = ['admin', 'editor', 'super_program_admin'].includes(role);
   const canArticles = role !== 'program_admin';
   const canVideos = role !== 'program_admin';
-  const showRegs = ['admin', 'super_program_admin'].includes(role);
+  const seeAllRegs = ['admin', 'super_program_admin'].includes(role);
+  const uid = (await sb.auth.getUser()).data.user?.id;
   const count = async (t: string, f?: (q: any) => any) => { let q = sb.from(t).select('*', { count: 'exact', head: true }); if (f) q = f(q); return (await q).count ?? 0; };
   const [pub, drafts, sched, review, experts, events, vids, msgs, subs, { data: st }, { data: ctry }] = await Promise.all([
     count('articles', (q) => q.eq('status', 'published')), count('articles', (q) => q.eq('status', 'draft')), count('articles', (q) => q.eq('status', 'scheduled')),
@@ -24,7 +25,7 @@ export default async function AdminDashboard({ sb, name, role }: { sb: any; name
     sb.rpc('site_activity', { days: 60 }), sb.rpc('period_review', { days: 7 }), sb.rpc('period_review', { days: 30 }),
     sb.from('articles').select('id,title,type,submitted_at,created_by').eq('status', 'in_review').order('submitted_at', { ascending: true }).limit(4),
     sb.from('profiles').select('id,email,full_name'),
-    sb.from('events').select('id,title,starts_at,location,format').eq('status', 'published').gte('starts_at', new Date().toISOString()).order('starts_at').limit(3),
+    sb.from('events').select('id,title,starts_at,location,format,created_by').eq('status', 'published').gte('starts_at', new Date().toISOString()).order('starts_at').limit(3),
   ]);
   const evIds = (evs ?? []).map((e: any) => e.id);
   const { data: regs } = evIds.length ? await sb.from('registrations').select('event_id').in('event_id', evIds) : { data: [] as any[] };
@@ -122,7 +123,7 @@ export default async function AdminDashboard({ sb, name, role }: { sb: any; name
       <div className="cd-head"><h2>Upcoming Events</h2><Link href="/admin/events">All events →</Link></div>
       {evs?.length ? (<div className="cd-events">{evs.map((e: any) => (<Link key={e.id} href={`/admin/events/${e.id}`} className="cd-event">
         <div className="cd-cal"><b>{new Date(e.starts_at).toLocaleDateString('en-GB', { day: 'numeric' })}</b><span>{new Date(e.starts_at).toLocaleDateString('en-GB', { month: 'short' })}</span></div>
-        <div><strong>{e.title}</strong><span>{e.format}{e.location ? ` · ${e.location}` : ''}</span>{showRegs && <em>{regCount(e.id)} registered</em>}</div></Link>))}</div>)
+        <div><strong>{e.title}</strong><span>{e.format}{e.location ? ` · ${e.location}` : ''}</span>{(seeAllRegs || (e.created_by && e.created_by === uid)) && <em>{regCount(e.id)} registered</em>}</div></Link>))}</div>)
         : <p className="muted">No upcoming events. <Link href="/admin/events/new">Add one</Link>.</p>}
     </div>
   </div>);

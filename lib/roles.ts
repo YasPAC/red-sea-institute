@@ -11,7 +11,7 @@ export const access = (role: string) => ({
   videos: ['admin', 'editor', 'super_program_admin'].includes(role),
   experts: role !== 'contributor',
   events: role !== 'contributor',
-  registrations: ['admin', 'super_program_admin'].includes(role),
+  registrations: role !== 'contributor',
   subscribers: ['admin', 'super_program_admin'].includes(role),
   messages: role === 'admin',
   team: role === 'admin',

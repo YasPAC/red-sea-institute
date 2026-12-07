@@ -38,7 +38,10 @@ export function eventWhen(e: { starts_at: string; ends_at?: string | null; timez
   const tz = e.timezone || 'UTC';
   const day = new Date(e.starts_at).toLocaleDateString('en-US', { timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const t = (d: string) => new Date(d).toLocaleTimeString('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' });
-  return { day, time: e.ends_at ? `${t(e.starts_at)}–${t(e.ends_at)}` : t(e.starts_at) };
+  const off = new Date(e.starts_at).toLocaleTimeString('en-GB', { timeZone: tz, timeZoneName: 'shortOffset' }).split(' ').pop() ?? '';
+  const city = tz === 'UTC' ? '' : (tz.split('/').pop() ?? tz).replace(/_/g, ' ');
+  const zone = tz === 'UTC' ? 'UTC' : `${off}${city ? ` (${esc(city)})` : ''}`;
+  return { day, time: `${e.ends_at ? `${t(e.starts_at)}–${t(e.ends_at)}` : t(e.starts_at)} ${zone}`.trim() };
 }
 
 const z = (d: string) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');

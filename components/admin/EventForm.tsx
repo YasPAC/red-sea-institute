@@ -1,3 +1,4 @@
+import { TIMEZONE_GROUPS, zoneName } from '@/lib/timezones';
 import { saveEvent, deleteEvent } from '@/app/admin/actions';
 import RichEditor from './RichEditor';
 import DateTimeField from './DateTimeField';
@@ -6,7 +7,6 @@ import SpeakersField from './SpeakersField';
 import type { EventRow } from '@/lib/types';
 
 const EVENT_TYPES = ['Forum', 'Conference', 'Webinar', 'Roundtable', 'Workshop', 'Seminar', 'Panel Discussion', 'Briefing', 'Book Launch', 'Report Launch'];
-const ZONES = ['Africa/Djibouti', 'Africa/Cairo', 'Africa/Nairobi', 'Asia/Riyadh', 'Asia/Dubai', 'Europe/London', 'Europe/Brussels', 'America/New_York', 'UTC'];
 
 export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; people?: { id: string; name: string; title: string | null; photo_url: string | null }[] }) {
   return (
@@ -26,7 +26,7 @@ export default function EventForm({ e, people = [] }: { e?: Partial<EventRow>; p
             <DateTimeField name="ends_at" label="Ends (your local time)" initial={e?.ends_at} />
           </div>
           <div className="two">
-            <div><label htmlFor="timezone">Time Zone Shown on the Website</label><select id="timezone" name="timezone" className="field" defaultValue={e?.timezone ?? 'Africa/Djibouti'}>{ZONES.map((z) => <option key={z}>{z}</option>)}</select></div>
+            <div><label htmlFor="timezone">Time Zone Shown on the Website</label><select id="timezone" name="timezone" className="field" defaultValue={e?.timezone ?? 'Africa/Djibouti'}>{e?.timezone && !TIMEZONE_GROUPS.some((g) => g.zones.includes(e.timezone as string)) && <option value={e.timezone}>{e.timezone}</option>}{TIMEZONE_GROUPS.map((g) => (<optgroup key={g.group} label={g.group}>{g.zones.map((z) => <option key={z} value={z}>{zoneName(z)}</option>)}</optgroup>))}</select></div>
             <div><label htmlFor="location">Location</label><input id="location" name="location" className="field" defaultValue={e?.location ?? ''} /></div>
           </div>
           <SpeakersField people={people} initial={e?.speakers} />
