@@ -691,3 +691,11 @@ details.cal .menu a:hover{background:var(--paper);color:var(--orange)}
 .ga-form{display:flex;flex-direction:column;gap:6px}.ga-form label{font-size:13px;font-weight:600;margin-top:8px}
 .ga-photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ga-photo img{width:56px;height:56px;border-radius:50%;object-fit:cover}
 .dl-dialog:has(.ga-form){max-height:calc(100vh - 40px);overflow:auto}
+/* registrations by event */
+.rg-back{display:inline-block;font-size:14px;font-weight:600;color:#2F6F8F;margin-bottom:12px}
+.rg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.rg-acts{display:flex;gap:10px}
+.rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.rg-card{display:flex;gap:14px;align-items:center;padding:16px;background:#fff;border-radius:16px;color:var(--navy);box-shadow:0 12px 26px -22px rgba(11,45,75,.5),0 0 0 1px rgba(11,45,75,.06);transition:box-shadow .15s}
+.rg-card:hover{box-shadow:0 12px 26px -18px rgba(11,45,75,.6),0 0 0 1px #D45A1F}
+.rg-card strong{display:block;font-size:16px;line-height:1.3}.rg-card em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:4px}.rg-card em.ok{color:#2A7A4B}

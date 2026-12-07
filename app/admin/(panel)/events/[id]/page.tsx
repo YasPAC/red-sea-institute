@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireAccess } from '@/lib/roles';
 import { notFound } from 'next/navigation';
 import EventForm from '@/components/admin/EventForm';
@@ -11,5 +12,5 @@ export default async function Edit({ params, searchParams }: { params: Promise<{
   if (!data) notFound();
   const { data: people } = await (await supabaseServer()).from('experts').select('id,name,title,photo_url').order('name');
   const e = { ...data, speakers: [...(data.event_speakers ?? [])].sort((a: any, b: any) => a.position - b.position) };
-  return (<><h1>{e.title}</h1>{sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}<EventForm e={e} people={people ?? []} /></>);
+  return (<><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 6 }}><h1 style={{ margin: 0 }}>{e.title}</h1><Link className="btn ghost sm" href={`/admin/registrations?event=${e.id}`}>Registrations</Link></div>{sp.error && <div className="note err">{sp.error}</div>}{sp.saved && <div className="note ok">{sp.saved}</div>}<EventForm e={e} people={people ?? []} /></>);
 }
