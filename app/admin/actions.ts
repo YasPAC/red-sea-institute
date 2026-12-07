@@ -206,10 +206,21 @@ export async function deleteExpert(fd: FormData) {
 }
 
 // ───────── events ─────────
+/** Events can be changed until an hour after they end. The main admin can always change them. */
+async function eventLocked(sb: any, id: string): Promise<boolean> {
+  if (!id) return false;
+  const { data: { user } } = await sb.auth.getUser();
+  const { data: me } = await sb.from('profiles').select('role').eq('id', user?.id ?? '').maybeSingle();
+  if (me?.role === 'admin') return false;
+  const { data: e } = await sb.from('events').select('starts_at,ends_at').eq('id', id).maybeSingle();
+  return !!e && new Date(e.ends_at ?? e.starts_at).getTime() + 3600e3 < Date.now();
+}
+
 export async function saveEvent(fd: FormData) {
   const { sb } = await staff();
   const id = s(fd, 'id');
   const base = id ? `/admin/events/${id}` : '/admin/events/new';
+  if (await eventLocked(sb, id)) back(base, 'This event has ended and can no longer be changed.');
   const title = s(fd, 'title');
   if (!title || !s(fd, 'starts_at')) back(base, 'Please add a title and a start time.');
   const row = {
@@ -233,6 +244,7 @@ export async function saveEvent(fd: FormData) {
 }
 export async function deleteEvent(fd: FormData) {
   const { sb } = await staff();
+  if (await eventLocked(sb, s(fd, 'id'))) back(`/admin/events/${s(fd, 'id')}`, 'This event has ended and can no longer be removed.');
   await sb.from('events').delete().eq('id', s(fd, 'id'));
   refresh(); redirect('/admin/events');
 }
