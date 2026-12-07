@@ -18,8 +18,8 @@ function Photo({ url, name }: { url: string; name: string }) {
 /** Speakers for an event: pick people from Experts and Staff (photo comes with them), or add someone else with their own photo. */
 export default function SpeakersField({ people, initial = [] }: { people: Person[]; initial?: Initial[] }) {
   const byId = new Map(people.map((p) => [p.id, p]));
-  const [n, setN] = useState(initial.length);
-  const [rows, setRows] = useState<Row[]>(initial.map((s, i) => ({ key: i, expert_id: s.expert_id ?? '', name: s.name, title: s.title ?? '', photo_url: s.photo_url ?? '' })));
+  const [n, setN] = useState(Math.max(initial.length, 1));
+  const [rows, setRows] = useState<Row[]>(initial.length ? initial.map((s, i) => ({ key: i, expert_id: s.expert_id ?? '', name: s.name, title: s.title ?? '', photo_url: s.photo_url ?? '' })) : [{ key: 0, expert_id: '', name: '', title: '', photo_url: '' }]);
   const [busy, setBusy] = useState<number | null>(null);
   const [err, setErr] = useState('');
   const set = (key: number, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.key === key ? { ...x, ...patch } : x)));
@@ -79,7 +79,7 @@ export default function SpeakersField({ people, initial = [] }: { people: Person
         );
       })}
       {err && <p className="note err">{err}</p>}
-      <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={add}>Add a Speaker</button>
+      {rows.length > 0 && rows.every((r) => r.name.trim()) && <button type="button" className="btn ghost sm" style={{ marginTop: 10 }} onClick={add}>Add Another Speaker</button>}
       <p className="hint">Pick people from Experts and Staff and their photo is used automatically. For anyone else, type their name and upload a photo.</p>
     </div>
   );
