@@ -38,6 +38,15 @@ export default function Enhance() {
     };
     const onClick = async (ev: MouseEvent) => {
       const t = ev.target as HTMLElement;
+      const ddb = t.closest('.ddb') as HTMLElement | null;
+      if (ddb && window.matchMedia('(max-width:760px)').matches) {
+        ev.preventDefault();
+        const dd = ddb.closest('.dd');
+        const was = dd?.classList.contains('open');
+        document.querySelectorAll('.dd.open').forEach((x) => x.classList.remove('open'));
+        if (dd && !was) dd.classList.add('open');
+        return;
+      }
       const mux = t.closest('a[data-mux]') as HTMLAnchorElement | null;
       if (mux?.dataset.mux) {
         ev.preventDefault();

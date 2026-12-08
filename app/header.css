@@ -8,3 +8,33 @@ header.rsi-compact a[aria-label] { padding-top: 6px !important; padding-bottom: 
 header.rsi-compact a[aria-label] svg { width: 132px !important; }
 header.rsi-compact .ddb { min-height: 60px !important; }
 html { overflow-anchor: none; }
+
+/* Phone menu: one button opens a full-width list; sections open in place; Log In sits at the bottom */
+.mnav-c{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mburger,.mlogin{display:none}
+@media(max-width:760px){
+  header a[aria-label="Red Sea Institute home"] svg{width:150px!important}
+  header a[aria-label="Red Sea Institute home"]{padding:8px 0!important}
+  header [style*="min-height:84px"]{flex-wrap:nowrap!important;min-height:64px!important;padding-top:6px!important;padding-bottom:6px!important}
+  header .bn[href="/admin"]{display:none!important}
+  .mburger{display:flex;width:44px;height:44px;box-sizing:border-box;border:1.5px solid #0B2D4B;align-items:center;justify-content:center;cursor:pointer;background:#fff}
+  .mburger .mi-close{display:none}
+  .mnav-c:checked~div .mburger{background:#0B2D4B}
+  .mnav-c:checked~div .mburger .mi-open{display:none}
+  .mnav-c:checked~div .mburger .mi-close{display:block}
+  .mnav-c:focus-visible~div .mburger{outline:2px solid #D45A1F;outline-offset:2px}
+  header nav[aria-label="Main"]{display:none!important}
+  .mnav-c:checked~nav[aria-label="Main"]{display:flex!important;position:absolute;left:0;right:0;top:100%;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0!important;order:0;background:#fff;max-height:calc(100vh - 100px);overflow-x:hidden;overflow-y:auto;border-top:1px solid #D2D2CB;border-bottom:1px solid #D2D2CB;box-shadow:0 20px 30px -20px rgba(11,45,75,.35);z-index:70}
+  header nav[aria-label="Main"]>a:not(.mlogin),header nav[aria-label="Main"] .ddb{width:100%;box-sizing:border-box;min-height:58px!important;height:auto!important;padding:0 20px!important;font-size:18px!important;font-weight:500;border-bottom:1px solid #E8E8E3!important;justify-content:space-between;text-align:left}
+  header nav[aria-label="Main"]>a[style*="border-bottom:3px solid #D45A1F"],header nav[aria-label="Main"] .ddb[style*="border-bottom:3px solid #D45A1F"]{box-shadow:inset 4px 0 0 #D45A1F;font-weight:600}
+  header nav[aria-label="Main"] .dd{position:static!important;width:100%}
+  header .dd .ddp,header .dd:hover .ddp,header .dd:focus-within .ddp{display:none!important}
+  header .dd.open .ddp,header .dd.open:hover .ddp,header .dd.open:focus-within .ddp{display:block!important}
+  header .dd .ddp{position:static!important;background:#F4F4F0!important;border:0!important;box-shadow:none!important}
+  header .ddp>div{padding:0!important;display:block!important}
+  header .dd .ddp>div>div{max-width:none!important;border:0!important;border-top:0!important;border-left:0!important;padding:0!important}
+  header .ddp h2,header .ddp p{display:none!important}
+  header .ddp .ddl,header .ddp a.ul{display:flex!important;align-items:center;width:auto!important;max-width:none!important;margin:0!important;min-height:50px;box-sizing:border-box;padding:6px 20px 6px 36px!important;font-size:16px!important;font-weight:500!important;line-height:1.3;color:#2A3B4C;border:0!important;border-top:1px solid #E8E8E3!important}
+  header .dd.open .chev{transform:rotate(180deg)}
+  header nav[aria-label="Main"] .mlogin{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 20px;height:52px;border:1.5px solid #0B2D4B;font-size:16px;font-weight:600;color:#0B2D4B}
+}
