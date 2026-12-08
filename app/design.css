@@ -71,3 +71,19 @@ footer a:hover{color:#fff}
 
 .ahero{width:97.5%;margin-left:auto}
 @media(max-width:1100px){.ahero{width:100%}}
+
+/* Phones: collapsible publication filters, comfortable tap targets */
+.fctl{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ftog{display:none}
+@media(max-width:900px){
+  #pubfilter{flex:1 1 100%!important;max-width:none!important}
+  .ftog{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;margin:-12px 0 20px;border:1.5px solid #0B2D4B;font-size:15px;font-weight:600;color:#0B2D4B;cursor:pointer;background:#fff}
+  .fctl:focus-visible+.ftog{outline:2px solid #D45A1F;outline-offset:2px}
+  .fbody{display:none}
+  .fctl:checked+.ftog+.fbody{display:block}
+  .fctl:checked+.ftog svg{transform:rotate(180deg)}
+}
+@media(max-width:700px){
+  nav[aria-label="Main"]>a{min-height:44px}
+  .tap{display:inline-flex;align-items:center;min-height:44px}
+}
