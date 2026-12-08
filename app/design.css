@@ -68,3 +68,6 @@ footer a:hover{color:#fff}
 .artbody>:first-child{margin-top:0}
 
 .shr{color:#0B2D4B;transition:color .2s ease}.shr:hover{color:#D45A1F}
+
+.ahero{width:97.5%;margin-left:auto}
+@media(max-width:1100px){.ahero{width:100%}}
